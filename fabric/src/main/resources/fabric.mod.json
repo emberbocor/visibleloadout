@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "${mod_id}",
+  "version": "${mod_version}",
+  "name": "${mod_name}",
+  "description": "Store and display five pieces of gear on your back, waist and shoulder. Needed on both the server and the client.",
+  "authors": [
+    "Ember Bocor"
+  ],
+  "contact": {
+    "homepage": "https://github.com/emberbocor/visibleloadout",
+    "sources": "https://github.com/emberbocor/visibleloadout",
+    "issues": "https://github.com/emberbocor/visibleloadout/issues"
+  },
+  "license": "${mod_license}",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "io.github.emberbocor.visibleloadout.VisibleLoadoutFabric"
+    ],
+    "client": [
+      "io.github.emberbocor.visibleloadout.VisibleLoadoutFabricClient"
+    ]
+  },
+  "mixins": ["visibleloadout.mixins.json", "visibleloadout.fabric.mixins.json"],
+  "depends": {
+    "fabricloader": "${fabric_loader_version_range}",
+    "fabric-api": "${fabric_api_version_range}",
+    "minecraft": "${fabric_minecraft_version_range}",
+    "java": ">=21"
+  }
+}
+

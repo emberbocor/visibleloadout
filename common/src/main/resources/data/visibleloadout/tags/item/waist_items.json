@@ -1,0 +1,20 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:swords",
+    "#minecraft:axes",
+    "minecraft:shears",
+    "minecraft:flint_and_steel",
+    "minecraft:lantern",
+    "minecraft:soul_lantern",
+    "minecraft:compass",
+    "minecraft:clock",
+    "minecraft:spyglass",
+    "minecraft:lead",
+    "minecraft:goat_horn",
+    {
+      "id": "#c:tools/shear",
+      "required": false
+    }
+  ]
+}

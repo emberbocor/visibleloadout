@@ -1,0 +1,23 @@
+{
+  "presets": {
+    "back": {"position": [0.045, 0.37, 0.18], "rotation": [0, 0, -12], "scale": 0.92},
+    "back_sword": {"rotation": [0, 0, 168], "scale": 1.06},
+    "back_axe": {"rotation": [0, 180, -78]},
+    "back_hoe": {"rotation": [0, 180, -78]},
+    "fishing_rod": {"rotation": [0, 0, -8]},
+    "ranged": {"scale": 0.83},
+    "back_trident": {"rotation": [0, 0, 34], "scale": 0.81},
+    "shield": {"position": [0, 0.36, 0.28], "rotation": [0, 180, 14], "scale": 0.84, "mirror": false},
+    "waist": {"position": [0.288, 0.72, 0.01], "rotation": [0, -90, 0], "scale": 0.29},
+    "waist_blade": {"position": [0.30, 0.90, 0.13], "rotation": [0, -90, 103], "scale": 0.65},
+    "waist_axe": {"position": [0.30, 0.88, 0.075], "rotation": [0, -90, -57], "scale": 0.57},
+    "shears": {"rotation": [0, -90, 135], "scale": 0.34},
+    "lantern": {"position": [0.36, 0.765, 0.015], "rotation": [0, 0, 0], "scale": 0.54},
+    "spyglass": {"position": [0.31, 0.79, 0.01], "rotation": [180, -90, 0], "scale": 0.62},
+    "goat_horn": {"position": [0.29, 0.78, 0.035], "rotation": [0, -90, 48], "scale": 0.38},
+    "lead": {"position": [0.29, 0.79, 0.015], "rotation": [0, -90, 0], "scale": 0.39},
+    "floating": {"position": [-0.61, -0.08, 0], "rotation": [0, 0, 0], "scale": 0.48, "speed": 0.08, "amplitude": 0.075, "distance": 0.22},
+    "floating_trident": {"position": [-0.64, 0.12, 0], "scale": 0.73}
+  },
+  "items": {}
+}
