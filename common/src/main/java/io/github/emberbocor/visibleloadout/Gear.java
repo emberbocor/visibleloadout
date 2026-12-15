@@ -1,7 +1,7 @@
 package io.github.emberbocor.visibleloadout;
 
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -14,7 +14,7 @@ public enum Gear {
     WAIST_RIGHT("waist_right", "waist"),
     FLOATING("floating", "floating");
 
-    private static final TagKey<Item> SHIELDS = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", "tools/shield"));
+    private static final TagKey<Item> SHIELDS = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", "tools/shield"));
     public final String key;
     public final String group;
     public final TagKey<Item> tag;

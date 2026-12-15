@@ -1,7 +1,7 @@
 package io.github.emberbocor.visibleloadout.platform;
 
-import java.nio.file.Path;
 import io.github.emberbocor.visibleloadout.Snapshot;
+import java.nio.file.Path;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
@@ -15,9 +15,5 @@ public interface PlatformHelper {
 
     default boolean hasCustomEntity(ItemStack stack) {
         return false;
-    }
-
-    default void cure(ServerPlayer player) {
-        player.removeAllEffects();
     }
 }

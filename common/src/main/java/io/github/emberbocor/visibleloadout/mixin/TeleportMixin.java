@@ -4,6 +4,7 @@ import io.github.emberbocor.visibleloadout.client.FloatingMotion;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.network.protocol.game.ClientboundEntityPositionSyncPacket;
 import net.minecraft.network.protocol.game.ClientboundMoveEntityPacket;
 import net.minecraft.network.protocol.game.ClientboundTeleportEntityPacket;
 import org.spongepowered.asm.mixin.Mixin;
@@ -27,11 +28,19 @@ public abstract class TeleportMixin {
         }
     }
 
+    @Inject(method = "handleEntityPositionSync", at = @At("RETURN"))
+    private void visibleloadout$sync(ClientboundEntityPositionSyncPacket packet, CallbackInfo ci) {
+        var level = Minecraft.getInstance().level;
+        if (level != null && level.getEntity(packet.id()) instanceof AbstractClientPlayer player) {
+            FloatingMotion.of(player).remotePosition(player);
+        }
+    }
+
     @Inject(method = "handleTeleportEntity", at = @At("RETURN"))
     private void visibleloadout$remote(ClientboundTeleportEntityPacket packet, CallbackInfo ci) {
         var level = Minecraft.getInstance().level;
-        if (level != null && level.getEntity(packet.getId()) instanceof AbstractClientPlayer player) {
-            FloatingMotion.of(player).remotePosition(player);
+        if (level != null && level.getEntity(packet.id()) instanceof AbstractClientPlayer player) {
+            FloatingMotion.of(player).reset();
         }
     }
 }

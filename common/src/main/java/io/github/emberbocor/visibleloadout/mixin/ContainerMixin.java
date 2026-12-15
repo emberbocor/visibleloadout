@@ -4,19 +4,21 @@ import io.github.emberbocor.visibleloadout.client.ClientGear;
 import io.github.emberbocor.visibleloadout.client.EquipmentPanel;
 import java.util.BitSet;
 import java.util.Set;
-import net.minecraft.world.inventory.Slot;
-import org.spongepowered.asm.mixin.Final;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.world.inventory.Slot;
+import org.spongepowered.asm.mixin.Final;
+import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(AbstractContainerScreen.class)
 public abstract class ContainerMixin implements EquipmentPanel.Host {
@@ -40,29 +42,30 @@ public abstract class ContainerMixin implements EquipmentPanel.Host {
         return (Object) this instanceof InventoryScreen || (Object) this instanceof CreativeModeInventoryScreen;
     }
 
-    @Inject(method = "render", at = @At(value = "INVOKE",
+    @Inject(method = "renderContents", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;renderLabels(Lnet/minecraft/client/gui/GuiGraphics;II)V"))
     private void visibleloadout$draw(GuiGraphics gui, int mx, int my, float delta, CallbackInfo ci) {
         if (!visibleloadout$supported()) return;
-        gui.pose().pushPose();
-        gui.pose().translate(-leftPos, -topPos, 0);
+        gui.pose().pushMatrix();
+        gui.pose().translate(-leftPos, -topPos);
         visibleloadout$panel().render((AbstractContainerScreen<?>) (Object) this, gui, mx, my, leftPos, topPos);
-        gui.pose().popPose();
+        gui.pose().popMatrix();
     }
 
     @Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
-    private void visibleloadout$click(double x, double y, int button, CallbackInfoReturnable<Boolean> cir) {
+    private void visibleloadout$click(MouseButtonEvent event, boolean doubleClick, CallbackInfoReturnable<Boolean> cir) {
         if (visibleloadout$supported() && visibleloadout$panel().click(
-                (AbstractContainerScreen<?>) (Object) this, x, y, button, leftPos, topPos)) {
+                (AbstractContainerScreen<?>) (Object) this, event.x(), event.y(), event.button(), event.hasShiftDown(), leftPos, topPos)) {
             cir.setReturnValue(true);
         }
     }
 
     // Let Screen dispatch buttons, tabs and search fields before vanilla begins a slot gesture.
     @Inject(method = "mouseClicked", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;findSlot(DD)Lnet/minecraft/world/inventory/Slot;"),
+            target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;getHoveredSlot(DD)Lnet/minecraft/world/inventory/Slot;"),
             cancellable = true)
-    private void visibleloadout$press(double x, double y, int button, CallbackInfoReturnable<Boolean> cir) {
+    private void visibleloadout$press(MouseButtonEvent event, boolean doubleClick, CallbackInfoReturnable<Boolean> cir) {
+        int button = event.button();
         boolean pending = ClientGear.pending();
         if (button >= 0) visibleloadout$blocked.set(button, pending);
         if (pending) {
@@ -79,9 +82,10 @@ public abstract class ContainerMixin implements EquipmentPanel.Host {
     }
 
     @Inject(method = "mouseReleased", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;findSlot(DD)Lnet/minecraft/world/inventory/Slot;"),
+            target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;getHoveredSlot(DD)Lnet/minecraft/world/inventory/Slot;"),
             cancellable = true)
-    private void visibleloadout$end(double x, double y, int button, CallbackInfoReturnable<Boolean> cir) {
+    private void visibleloadout$end(MouseButtonEvent event, CallbackInfoReturnable<Boolean> cir) {
+        int button = event.button();
         boolean blocked = button >= 0 && visibleloadout$blocked.get(button);
         if (blocked) visibleloadout$blocked.clear(button);
         if (blocked || ClientGear.pending()) {
@@ -96,12 +100,13 @@ public abstract class ContainerMixin implements EquipmentPanel.Host {
     }
 
     @Inject(method = "checkHotbarKeyPressed", at = @At("HEAD"), cancellable = true)
-    private void visibleloadout$hotbar(int key, int scan, CallbackInfoReturnable<Boolean> cir) {
+    private void visibleloadout$hotbar(KeyEvent key, CallbackInfoReturnable<Boolean> cir) {
         if (ClientGear.pending()) cir.setReturnValue(false);
     }
 
     @Inject(method = "mouseDragged", at = @At("HEAD"), cancellable = true)
-    private void visibleloadout$drag(double x, double y, int button, double dx, double dy, CallbackInfoReturnable<Boolean> cir) {
+    private void visibleloadout$drag(MouseButtonEvent event, double dx, double dy, CallbackInfoReturnable<Boolean> cir) {
+        int button = event.button();
         if (ClientGear.pending() || button >= 0 && visibleloadout$blocked.get(button)) {
             if (button >= 0) visibleloadout$blocked.set(button);
             visibleloadout$cancelGesture();
@@ -110,7 +115,7 @@ public abstract class ContainerMixin implements EquipmentPanel.Host {
     }
 
     @Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true)
-    private void visibleloadout$key(int key, int scan, int modifiers, CallbackInfoReturnable<Boolean> cir) {
-        if (visibleloadout$supported() && visibleloadout$panel().key(key, scan)) cir.setReturnValue(true);
+    private void visibleloadout$key(KeyEvent key, CallbackInfoReturnable<Boolean> cir) {
+        if (visibleloadout$supported() && visibleloadout$panel().key(key)) cir.setReturnValue(true);
     }
 }

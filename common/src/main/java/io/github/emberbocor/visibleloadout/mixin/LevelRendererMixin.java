@@ -1,37 +1,45 @@
 package io.github.emberbocor.visibleloadout.mixin;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import io.github.emberbocor.visibleloadout.client.GearLayer;
 import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.RenderBuffers;
-import org.joml.Matrix4f;
-import org.spongepowered.asm.mixin.Final;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.culling.Frustum;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.state.LevelRenderState;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(LevelRenderer.class)
 public abstract class LevelRendererMixin {
-    @Shadow @Final private RenderBuffers renderBuffers;
+    @Unique private AvatarRenderState visibleloadout$local;
 
-    // World projection, camera rotation and entity depth are active until vanilla flushes this batch.
-    @Inject(method = "renderLevel", at = @At(value = "INVOKE", ordinal = 0,
-            target = "Lnet/minecraft/client/renderer/MultiBufferSource$BufferSource;endLastBatch()V"))
-    private void visibleloadout$floating(DeltaTracker time, boolean outline, Camera camera, GameRenderer renderer,
-                                         LightTexture light, Matrix4f view, Matrix4f projection, CallbackInfo ci) {
+    @Inject(method = "extractVisibleEntities", at = @At("TAIL"))
+    private void visibleloadout$extract(Camera camera, Frustum frustum, DeltaTracker time, LevelRenderState level, CallbackInfo ci) {
+        visibleloadout$local = null;
         var client = Minecraft.getInstance();
         var player = client.player;
-        if (player == null || camera.getEntity() != player || camera.isDetached()
-                || !client.options.getCameraType().isFirstPerson() || GearLayer.preview) return;
-        if (client.getEntityRenderDispatcher().getRenderer(player) instanceof GearLayer.FirstPerson layer) {
-            float partial = time.getGameTimeDeltaPartialTick(!player.level().tickRateManager().isEntityFrozen(player));
-            layer.visibleloadout$renderFloating(player, partial, camera, renderBuffers.bufferSource());
+        if (player == null || camera.entity() != player || camera.isDetached()
+                || !client.options.getCameraType().isFirstPerson()) return;
+        float partial = time.getGameTimeDeltaPartialTick(!player.level().tickRateManager().isEntityFrozen(player));
+        if (client.getEntityRenderDispatcher().extractEntity(player, partial) instanceof AvatarRenderState state) {
+            visibleloadout$local = state;
+        }
+    }
+
+    @Inject(method = "submitEntities", at = @At("TAIL"))
+    private void visibleloadout$submit(PoseStack pose, LevelRenderState level, SubmitNodeCollector collector, CallbackInfo ci) {
+        AvatarRenderState state = visibleloadout$local;
+        visibleloadout$local = null;
+        var client = Minecraft.getInstance();
+        if (state != null && client.getEntityRenderDispatcher().getRenderer(state) instanceof GearLayer.FirstPerson layer) {
+            layer.visibleloadout$renderFloating(state, client.gameRenderer.getMainCamera(), collector);
         }
     }
 }

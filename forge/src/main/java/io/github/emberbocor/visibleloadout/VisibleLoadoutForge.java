@@ -1,14 +1,17 @@
 package io.github.emberbocor.visibleloadout;
 
 import io.github.emberbocor.visibleloadout.client.ClientGear;
+import io.github.emberbocor.visibleloadout.client.ForgeClient;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.event.server.ServerAboutToStartEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
+import net.minecraftforge.eventbus.api.listener.Priority;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.minecraftforge.fml.loading.FMLEnvironment;
 import net.minecraftforge.network.Channel;
 import net.minecraftforge.network.ChannelBuilder;
 
@@ -23,14 +26,15 @@ public final class VisibleLoadoutForge {
                 if (player != null) Transactions.handle(player, request);
             }).build();
 
-    public VisibleLoadoutForge() {
-        MinecraftForge.EVENT_BUS.addListener(EventPriority.HIGHEST, (EntityJoinLevelEvent event) -> {
-            if (event.getEntity() instanceof ItemEntity item && EquipmentDrop.replace(item,
-                    stack -> stack.getItem().createEntity(event.getLevel(), item, stack))) {
-                event.setCanceled(true);
-            }
-        });
-        MinecraftForge.EVENT_BUS.addListener((RegisterCommandsEvent event) -> Admin.register(event.getDispatcher()));
-        MinecraftForge.EVENT_BUS.addListener((ServerAboutToStartEvent event) -> VisibleLoadout.loadConfig());
+    public VisibleLoadoutForge(FMLJavaModLoadingContext context) {
+        if (FMLEnvironment.dist == Dist.CLIENT) ForgeClient.init();
+        EntityJoinLevelEvent.BUS.addListener(Priority.HIGHEST, VisibleLoadoutForge::replaceDrop);
+        RegisterCommandsEvent.BUS.addListener(event -> Admin.register(event.getDispatcher()));
+        ServerAboutToStartEvent.BUS.addListener(event -> VisibleLoadout.loadConfig());
+    }
+
+    private static boolean replaceDrop(EntityJoinLevelEvent event) {
+        return event.getEntity() instanceof ItemEntity item && EquipmentDrop.replace(item,
+                stack -> stack.getItem().createEntity(event.getLevel(), item, stack));
     }
 }

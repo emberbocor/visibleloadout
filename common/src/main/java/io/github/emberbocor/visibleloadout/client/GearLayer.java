@@ -4,37 +4,45 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import io.github.emberbocor.visibleloadout.Gear;
 import io.github.emberbocor.visibleloadout.Loadout;
+import io.github.emberbocor.visibleloadout.VisibleLoadout;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.model.PlayerModel;
-import net.minecraft.client.model.TridentModel;
 import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.model.object.projectile.TridentModel;
+import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
-import net.minecraft.client.renderer.entity.player.PlayerRenderer;
+import net.minecraft.client.renderer.entity.player.AvatarRenderer;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.PlayerModelPart;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix3f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-public final class GearLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
+public final class GearLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
     public interface FirstPerson {
-        void visibleloadout$renderFloating(AbstractClientPlayer player, float partial, Camera camera, MultiBufferSource buffers);
+        void visibleloadout$renderFloating(AvatarRenderState state, Camera camera, SubmitNodeCollector buffers);
     }
+
+    public interface State {
+        Frame visibleloadout$frame();
+        void visibleloadout$frame(Frame frame);
+    }
+
+    public record Frame(AbstractClientPlayer player, float partial, boolean preview) {}
 
     private static final Gear[] SLOTS = Gear.values();
     private final Matrix3f upright = new Matrix3f();
@@ -46,9 +54,8 @@ public final class GearLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
     private final Vector3f offset = new Vector3f();
     private float bodyYaw;
     private final TridentModel trident;
-    public static boolean preview;
 
-    public GearLayer(PlayerRenderer renderer, EntityRendererProvider.Context context) {
+    public GearLayer(AvatarRenderer<?> renderer, EntityRendererProvider.Context context) {
         super(renderer);
         trident = new TridentModel(context.bakeLayer(ModelLayers.TRIDENT));
     }
@@ -69,33 +76,39 @@ public final class GearLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
                 || player.isSleeping() && ClientConfig.INSTANCE.hideWhileSleeping;
     }
 
-    private static boolean hidden(AbstractClientPlayer player) {
+    private static boolean hidden(AbstractClientPlayer player, boolean preview) {
         Minecraft client = Minecraft.getInstance();
         // The first-person world hook owns Floating even if vanilla renders a sleeping player.
         return hiddenByPose(player) || !preview && player == client.player && client.options.getCameraType().isFirstPerson();
     }
 
     private static boolean capeActive(AbstractClientPlayer player) {
-        return player.getSkin().capeTexture() != null && player.isModelPartShown(PlayerModelPart.CAPE)
+        return player.getSkin().cape() != null && player.isModelPartShown(PlayerModelPart.CAPE)
                 && !player.getItemBySlot(EquipmentSlot.CHEST).is(Items.ELYTRA);
     }
 
-    public static boolean hideCape(AbstractClientPlayer player) {
+    public static boolean hideCape(AvatarRenderState state) {
+        Frame frame = ((State) state).visibleloadout$frame();
+        if (frame == null) return false;
+        AbstractClientPlayer player = frame.player();
         var config = ClientConfig.INSTANCE;
-        if (config.cape != ClientConfig.Cape.HIDE_CAPE || config.hideBack || hidden(player)) return false;
+        if (config.cape != ClientConfig.Cape.HIDE_CAPE || config.hideBack || hidden(player, frame.preview())) return false;
         var data = Loadout.of(player);
         return Gear.BACK_LEFT.accepts(data.get(0)) || Gear.BACK_RIGHT.accepts(data.get(1));
     }
 
     @Override
-    public void render(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player,
-                       float swing, float amount, float partial, float age, float yaw, float pitch) {
-        if (hidden(player)) return;
+    public void submit(PoseStack pose, SubmitNodeCollector buffers, int light, AvatarRenderState state,
+                       float yaw, float pitch) {
+        Frame frame = ((State) state).visibleloadout$frame();
+        if (frame == null || hidden(frame.player(), frame.preview())) return;
+        AbstractClientPlayer player = frame.player();
+        boolean preview = frame.preview();
         ClientConfig config = ClientConfig.INSTANCE;
         Loadout data = Loadout.of(player);
         ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
         boolean wings = chest.is(Items.ELYTRA);
-        boolean cape = capeActive(player) && !hideCape(player);
+        boolean cape = capeActive(player) && !hideCape(state);
         boolean hideBack = config.hideBack || cape && config.cape == ClientConfig.Cape.HIDE_BACK
                 || wings && (config.elytra == ClientConfig.Elytra.HIDE
                 || config.elytra == ClientConfig.Elytra.FOLDED && player.isFallFlying());
@@ -111,7 +124,7 @@ public final class GearLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
             if ((i == 2 || i == 3) && player.isPassenger() && config.hideWaistWhileRiding) continue;
 
             if (gear == Gear.FLOATING) {
-                renderFloating(pose, buffers, light, player, stack, partial, age, null);
+                renderFloating(pose, buffers, light, player, stack, frame.partial(), state.ageInTicks, null, preview);
                 continue;
             }
             Presets.Transform spec = Presets.resolve(gear, stack);
@@ -135,19 +148,19 @@ public final class GearLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
                 // The folded wing slopes away from the torso below its hinge.
                 // Keep preset coordinates relative to that plane, including the body's crouch pitch.
                 pose.translate(0, 0, 0.125);
-                pose.mulPose(Axis.XP.rotation(player.elytraRotX - getParentModel().body.xRot));
+                pose.mulPose(Axis.XP.rotation(state.elytraRotX - getParentModel().body.xRot));
                 pose.translate(0, 0, -0.105);
             }
             pose.translate(x, y, z);
-            drawItem(pose, buffers, light, player, stack, spec, i, swing, amount);
+            drawItem(pose, buffers, light, player, stack, spec, i, state.walkAnimationPos, state.walkAnimationSpeed);
             pose.popPose();
         }
         pose.popPose();
     }
 
     // Both perspectives enter with the posed body transform and share a single motion update.
-    public void renderFloating(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player,
-                               ItemStack stack, float partial, float age, Camera camera) {
+    public void renderFloating(PoseStack pose, SubmitNodeCollector buffers, int light, AbstractClientPlayer player,
+                               ItemStack stack, float partial, float age, Camera camera, boolean preview) {
         Presets.Transform spec = Presets.resolve(Gear.FLOATING, stack);
         Vec3 p = spec.position();
         pose.pushPose();
@@ -179,7 +192,7 @@ public final class GearLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
         FloatingMotion.orient(pose, player, stack, partial, preview);
         if (camera != null) {
             var matrix = pose.last().pose();
-            Vec3 point = camera.getPosition().add(matrix.m30(), matrix.m31(), matrix.m32());
+            Vec3 point = camera.position().add(matrix.m30(), matrix.m31(), matrix.m32());
             light = LevelRenderer.getLightColor(player.level(), BlockPos.containing(point));
         }
         drawItem(pose, buffers, light, player, stack, spec, Gear.FLOATING.ordinal(), 0, 0);
@@ -201,7 +214,7 @@ public final class GearLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
         }
     }
 
-    private void drawItem(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player,
+    private void drawItem(PoseStack pose, SubmitNodeCollector buffers, int light, AbstractClientPlayer player,
                           ItemStack stack, Presets.Transform spec, int i, float swing, float amount) {
         if (spec.mirror()) pose.scale(-1, 1, -1);
         Vec3 rotation = spec.rotation();
@@ -210,32 +223,34 @@ public final class GearLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
         pose.mulPose(Axis.ZP.rotationDegrees((float) rotation.z));
         pose.scale(spec.scale(), spec.scale(), spec.scale());
         if ((i == 2 || i == 3) && (stack.is(Items.LANTERN) || stack.is(Items.SOUL_LANTERN))) {
-            lantern(pose, buffers, light, stack, spec.context(), swing, amount, i == 2);
+            lantern(pose, buffers, light, player, stack, spec.context(), swing, amount, i);
         } else if (stack.is(Items.TRIDENT) && spec.context() == ItemDisplayContext.NONE) {
             pose.translate(0, -0.72, 0);
-            var vertices = ItemRenderer.getFoilBufferDirect(buffers, trident.renderType(TridentModel.TEXTURE), false, stack.hasFoil());
-            trident.renderToBuffer(pose, vertices, light, OverlayTexture.NO_OVERLAY);
+            buffers.submitModelPart(trident.root(), pose, trident.renderType(TridentModel.TEXTURE), light,
+                    OverlayTexture.NO_OVERLAY, null, false, stack.hasFoil(), -1, null, 0);
         } else {
             pose.scale(1, -1, -1);
             if (stack.is(Items.SHIELD) && spec.context() == ItemDisplayContext.NONE) pose.translate(0.5, 0.5, 0.5);
-            Minecraft.getInstance().getItemRenderer().renderStatic(player, stack, spec.context(), false, pose, buffers,
-                    player.level(), light, OverlayTexture.NO_OVERLAY, player.getId() + i);
+            var item = new ItemStackRenderState();
+            Minecraft.getInstance().getItemModelResolver().updateForTopItem(item, stack, spec.context(),
+                    player.level(), player, player.getId() + i);
+            item.submit(pose, buffers, light, OverlayTexture.NO_OVERLAY, 0);
         }
     }
 
-    private static void lantern(PoseStack pose, MultiBufferSource buffers, int light, ItemStack stack,
-                                ItemDisplayContext context, float swing, float amount, boolean left) {
+    private static void lantern(PoseStack pose, SubmitNodeCollector buffers, int light, AbstractClientPlayer player,
+                                ItemStack stack, ItemDisplayContext context, float swing, float amount, int i) {
         // Vanilla walk speed eases to zero. Pivot at the short handle (model Y = 11).
         float motion = Mth.sin(swing * 0.6662F) * Mth.clamp(amount, 0, 1) * 8;
         pose.translate(0, -3.0 / 16, 0);
-        pose.mulPose(Axis.XP.rotationDegrees(left ? motion : -motion));
+        pose.mulPose(Axis.XP.rotationDegrees(i == 2 ? motion : -motion));
         pose.translate(0, 3.0 / 16, 0);
         pose.scale(1, -1, -1);
-        var block = stack.is(Items.LANTERN) ? Blocks.LANTERN : Blocks.SOUL_LANTERN;
-        var state = block.defaultBlockState().setValue(LanternBlock.HANGING, false);
-        var client = Minecraft.getInstance();
-        var model = client.getBlockRenderer().getBlockModel(state);
-        // Supply the actual block model to the item pipeline for pack transforms and foil.
-        client.getItemRenderer().render(stack, context, false, pose, buffers, light, OverlayTexture.NO_OVERLAY, model);
+        // Resolve the chainless block model through the item pipeline for pack transforms and foil.
+        var display = stack.copy();
+        display.set(DataComponents.ITEM_MODEL, VisibleLoadout.id(stack.is(Items.LANTERN) ? "lantern" : "soul_lantern"));
+        var item = new ItemStackRenderState();
+        Minecraft.getInstance().getItemModelResolver().updateForTopItem(item, display, context, player.level(), player, player.getId() + i);
+        item.submit(pose, buffers, light, OverlayTexture.NO_OVERLAY, 0);
     }
 }

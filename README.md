@@ -15,7 +15,7 @@ Open your inventory and click the iron sword beside the helmet slot. The panel r
 
 | Slot | Default items | Default shortcut |
 | --- | --- | --- |
-| Back Left | Swords, axes, pickaxes, shovels, hoes, shields, bows, crossbows, tridents, maces and fishing rods | G, main hand |
+| Back Left | Swords, axes, pickaxes, shovels, hoes, shields, bows, crossbows, tridents, spears, maces and fishing rods | G, main hand |
 | Back Right | Same as Back Left | H, off hand |
 | Waist Left | Swords, axes, shears, flint and steel, lanterns, soul lanterns, compasses, clocks, spyglasses, leads and goat horns | Unbound |
 | Waist Right | Same as Waist Left | Unbound |
@@ -39,19 +39,19 @@ Set bindings under **Options > Controls > Key Binds > Visible Loadout**. Each sl
 
 ### Floating totem
 
-For eligible damage, Minecraft checks the main hand and then the off hand. If neither hand has a totem, the server can consume one valid vanilla Totem of Undying from Floating. Visual hiding does not disable protection. Removing the totem from the tag or disabling protection on the server does.
+For eligible damage, Minecraft checks the main hand and then the off hand. If neither hand has an item with the `minecraft:death_protection` component, the server can consume one valid vanilla Totem of Undying from Floating. The Floating totem must have that component and uses its configured effects. Other items in Floating cannot activate it. Visual hiding does not disable protection. Removing the totem from the tag or disabling protection on the server does.
 
-On Forge and NeoForge, a vetoed hand totem cannot be replaced by Floating. Floating has no holding hand and does not fire a synthetic `LivingUseTotemEvent`. Mods that listen only for that event will not see Floating activations.
+On Forge and NeoForge, a vetoed hand totem cannot be replaced by Floating. Floating has no holding hand and does not fire a synthetic `LivingUseTotemEvent`. Mods that listen only for that event will not see Floating activations. Visible Loadout leaves the loader’s hand checks unchanged. A veto on the last hand can report success without consuming the item or applying effects.
 
 ## Requirements
 
-Minecraft Java Edition **1.21.1**, Java **21**, and one matching loader.
+Minecraft Java Edition **1.21.11**, Java **21**, and one matching loader.
 
 | Loader | Minimum | File |
 | --- | --- | --- |
-| NeoForge | 21.1.1 | `visibleloadout-neoforge-1.21.1-1.0.0.jar` |
-| Forge | 52.0.0 | `visibleloadout-forge-1.21.1-1.0.0.jar` |
-| Fabric | Loader 0.15.11 and Fabric API 0.102.0+1.21.1 | `visibleloadout-fabric-1.21.1-1.0.0.jar` |
+| NeoForge | 21.11.42 | `visibleloadout-neoforge-1.21.11-1.0.0.jar` |
+| Forge | 61.0.1 | `visibleloadout-forge-1.21.11-1.0.0.jar` |
+| Fabric | Loader 0.17.3 and Fabric API 0.139.5+1.21.11 | `visibleloadout-fabric-1.21.11-1.0.0.jar` |
 
 ## Client and server
 
@@ -128,7 +128,7 @@ On load, missing fields are filled in automatically. Finite distances and delays
 
 ### Data packs
 
-Use data pack format 48. Edit `data/visibleloadout/tags/item/back_items.json`, `waist_items.json` or `floating_items.json` in your pack. For example, extend the waist tag with an optional dagger.
+Use data pack format 94.1. Edit `data/visibleloadout/tags/item/back_items.json`, `waist_items.json` or `floating_items.json` in your pack. For example, extend the waist tag with an optional dagger.
 
 ```json
 {
@@ -143,7 +143,7 @@ Use `/reload` after changing a pack. An item that loses eligibility remains in i
 
 ### Resource packs
 
-Use resource pack format 34. Add `assets/visibleloadout/loadout.json` and reload with F3+T. Packs merge individual fields from low to high priority. The renderer then applies the slot group, category, item and exact slot in that order. Later fields override earlier ones. Arrays replace the entire vector.
+Use resource pack format 75. Add `assets/visibleloadout/loadout.json` and reload with F3+T. Packs merge individual fields from low to high priority. The renderer then applies the slot group, category, item and exact slot in that order. Later fields override earlier ones. Arrays replace the entire vector.
 
 ```json
 {
@@ -167,7 +167,7 @@ Use resource pack format 34. Add `assets/visibleloadout/loadout.json` and reload
 }
 ```
 
-- Groups are `back`, `waist` and `floating`. Categories are `back_sword`, `back_axe`, `back_hoe`, `fishing_rod`, `back_trident`, `shield`, `ranged`, `waist_blade`, `waist_axe`, `shears`, `lantern`, `spyglass`, `lead`, `goat_horn` and `floating_trident`. Other items use the group preset.
+- Groups are `back`, `waist` and `floating`. Categories are `back_sword`, `back_axe`, `back_hoe`, `fishing_rod`, `back_trident`, `back_spear`, `shield`, `ranged`, `waist_blade`, `waist_axe`, `shears`, `lantern`, `spyglass`, `lead`, `goat_horn` and `floating_trident`. Other items use the group preset.
 - Slot keys are `back_left`, `back_right`, `waist_left`, `waist_right` and `floating`.
 - Position uses XYZ in blocks relative to the torso, positive toward the player's left, down and back. Armor, cape, wing and single-item offsets apply afterward. Rotation uses XYZ degrees. Scale is a uniform multiplier.
 - Right slots mirror left presets automatically except the centered shield. Set `mirror` to `false` for explicit right-side coordinates. Context accepts Minecraft display enum names such as `NONE`, `FIXED`, `GUI` and `THIRD_PERSON_RIGHT_HAND`. The default `NONE` uses the 3D spyglass and trident models. The Floating trident turns horizontal while swimming, crawling or gliding. The totem stays upright. Both lanterns use the chainless block models and swing from their top handles.
@@ -175,7 +175,13 @@ Use resource pack format 34. Add `assets/visibleloadout/loadout.json` and reload
 
 ## Saved data
 
-Player data stores the full stacks and their components. Existing players start with empty slots. Death follows `keepInventory`. With the rule off, items drop once except those with Curse of Vanishing. Curse of Binding does not lock these slots.
+Player data stores the full stacks and their components. Players without Equipment data start with empty slots. Death follows `keep_inventory`. With the rule off, items drop once except those with Curse of Vanishing. Curse of Binding does not lock these slots.
+
+**Upgrading from 1.21.1** — Back up the world first. Players can keep their Equipment filled. When each player loads, Visible Loadout upgrades unversioned stacks from Minecraft data version 3955 using the vanilla item stack data fixer. Each saved stack records its own data version. This migration does not cover direct upgrades from 1.20.1.
+
+If a stack cannot be read, the server keeps the original data and version, logs a warning and locks that slot until a later load succeeds. The slot appears empty on the client. Use `/visibleloadout inspect <player>` to identify locked slots. Other slots remain usable. Both `return` and `clear` refuse the entire operation while any slot is locked. Restore missing item or component providers before loading the player again.
+
+If a recovered shield conflicts with a shield already equipped on your back, the recovered shield stays locked. Take off the equipped shield, then disconnect and rejoin to retry recovery. Both items are preserved. If older data contains two shields with no record of which slot was locked, Back Left takes priority.
 
 **Before uninstalling, have every player empty all five slots.** Bring offline players online to retrieve their items or use the return command. Back up the world before removing the mod.
 

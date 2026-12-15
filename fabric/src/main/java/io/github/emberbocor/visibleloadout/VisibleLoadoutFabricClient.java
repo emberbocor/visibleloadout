@@ -7,6 +7,7 @@ import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientConfigurationConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientConfigurationNetworking;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.multiplayer.ClientConfigurationPacketListenerImpl;
 import net.minecraft.network.chat.Component;
 
@@ -15,7 +16,8 @@ public final class VisibleLoadoutFabricClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        ClientGear.init(KeyBindingHelper::registerKeyBinding, ClientPlayNetworking::send);
+        var category = KeyMapping.Category.register(VisibleLoadout.id("equipment"));
+        ClientGear.init(category, KeyBindingHelper::registerKeyBinding, ClientPlayNetworking::send);
         ClientConfigurationConnectionEvents.INIT.register((handler, client) ->
                 ClientConfigurationNetworking.registerReceiver(VisibleLoadoutFabric.Hello.TYPE,
                         (hello, context) -> confirmed = handler));

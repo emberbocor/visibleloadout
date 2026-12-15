@@ -3,7 +3,7 @@ package io.github.emberbocor.visibleloadout;
 import com.electronwill.nightconfig.core.file.FileConfig;
 import com.mojang.logging.LogUtils;
 import io.github.emberbocor.visibleloadout.platform.Services;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 
 public final class VisibleLoadout {
@@ -13,8 +13,8 @@ public final class VisibleLoadout {
 
     private VisibleLoadout() {}
 
-    public static ResourceLocation id(String path) {
-        return ResourceLocation.fromNamespaceAndPath(MODID, path);
+    public static Identifier id(String path) {
+        return Identifier.fromNamespaceAndPath(MODID, path);
     }
 
     public static void loadConfig() {

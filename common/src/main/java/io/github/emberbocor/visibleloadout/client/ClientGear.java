@@ -24,12 +24,12 @@ public final class ClientGear {
 
     private ClientGear() {}
 
-    public static void init(Consumer<KeyMapping> register, Consumer<Request> send) {
+    public static void init(KeyMapping.Category category, Consumer<KeyMapping> register, Consumer<Request> send) {
         sender = send;
         for (int i = 0; i < KEYS.length; i++) {
             int key = i == 0 ? GLFW.GLFW_KEY_G : i == 3 ? GLFW.GLFW_KEY_H : GLFW.GLFW_KEY_UNKNOWN;
             String hand = i % 2 == 0 ? ".main" : ".off";
-            KEYS[i] = new KeyMapping("key.visibleloadout." + Gear.values()[i / 2].key + hand, key, "key.categories.visibleloadout");
+            KEYS[i] = new KeyMapping("key.visibleloadout." + Gear.values()[i / 2].key + hand, key, category);
             register.accept(KEYS[i]);
         }
     }

@@ -3,8 +3,6 @@ package io.github.emberbocor.visibleloadout.mixin;
 import io.github.emberbocor.visibleloadout.client.ClientGear;
 import io.github.emberbocor.visibleloadout.client.Presets;
 import net.minecraft.client.Minecraft;
-import net.minecraft.server.packs.resources.ReloadableResourceManager;
-import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -12,10 +10,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(Minecraft.class)
 public abstract class MinecraftMixin {
-    @Inject(method = "<init>", at = @At("TAIL"))
+    @Inject(method = "onResourceLoadFinished", at = @At("TAIL"))
     private void visibleloadout$reload(CallbackInfo ci) {
-        var manager = (ReloadableResourceManager) ((Minecraft) (Object) this).getResourceManager();
-        manager.registerReloadListener((ResourceManagerReloadListener) Presets::reload);
+        Presets.reload(((Minecraft) (Object) this).getResourceManager());
     }
 
     @Inject(method = "handleKeybinds", at = @At("HEAD"))

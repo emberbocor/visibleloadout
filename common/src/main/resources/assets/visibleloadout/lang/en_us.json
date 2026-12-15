@@ -1,5 +1,7 @@
 {
-  "key.categories.visibleloadout": "Visible Loadout",
+  "visibleloadout.unresolved": "Unresolved item (locked)",
+  "visibleloadout.locked": "Equipment data could not be loaded. Check the server log.",
+  "key.category.visibleloadout.equipment": "Visible Loadout",
   "visibleloadout.equipment": "Equipment",
   "visibleloadout.empty": "Empty",
   "visibleloadout.main": "Main Hand: %s",

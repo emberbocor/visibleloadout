@@ -1,5 +1,6 @@
 package io.github.emberbocor.visibleloadout.client;
 
+import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import io.github.emberbocor.visibleloadout.Gear;
 import io.github.emberbocor.visibleloadout.Loadout;
 import io.github.emberbocor.visibleloadout.Request.Action;
@@ -7,21 +8,27 @@ import io.github.emberbocor.visibleloadout.VisibleLoadout;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.ChatFormatting;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Util;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 public final class EquipmentPanel {
+    public interface RecipeHost {
+        boolean visibleloadout$bookOpen();
+    }
+
     public interface Host {
         EquipmentPanel visibleloadout$panel();
     }
@@ -42,7 +49,7 @@ public final class EquipmentPanel {
     public void layout(AbstractContainerScreen<?> screen, int left, int top) {
         creative = screen instanceof CreativeModeInventoryScreen;
         visible = client.player != null && !client.player.isSpectator()
-                && (screen instanceof InventoryScreen inventory && !inventory.getRecipeBookComponent().isVisible()
+                && (screen instanceof InventoryScreen inventory && !((RecipeHost) inventory).visibleloadout$bookOpen()
                 || screen instanceof CreativeModeInventoryScreen tabs && tabs.isInventoryOpen());
         x = Math.max(0, left - 28);
         y = top + (creative ? 4 : 6);
@@ -74,7 +81,7 @@ public final class EquipmentPanel {
         return (int) (my - y - 23) / 18;
     }
 
-    public boolean click(AbstractContainerScreen<?> screen, double mx, double my, int button, int left, int top) {
+    public boolean click(AbstractContainerScreen<?> screen, double mx, double my, int button, boolean shift, int left, int top) {
         if (!visible) return false;
         if (contains(mx, my)) {
             pressed = button;
@@ -90,7 +97,7 @@ public final class EquipmentPanel {
             if (ClientGear.pending()) return true;
             int index = slotAt(mx, my);
             if (index >= 0 && (button == 0 || button == 1)) {
-                if (Screen.hasShiftDown()) {
+                if (shift) {
                     ClientGear.send(index, Action.RETURN, -1);
                 } else if (!creative) {
                     ClientGear.send(index, Action.CURSOR, -1);
@@ -103,7 +110,7 @@ public final class EquipmentPanel {
             return true;
         }
         if (ClientGear.pending()) return false;
-        if (creative && active() && screen.getMenu().getCarried().isEmpty() && !Screen.hasShiftDown()) {
+        if (creative && active() && screen.getMenu().getCarried().isEmpty() && !shift) {
             if (selected >= 0 && button == 1) {
                 selected = -1;
                 pressed = button;
@@ -136,14 +143,14 @@ public final class EquipmentPanel {
         return pressed == button;
     }
 
-    public boolean key(int key, int scan) {
+    public boolean key(KeyEvent key) {
         if (ClientGear.pending()) return false;
         if (!active() || hover < 0 || !client.player.inventoryMenu.getCarried().isEmpty()) return false;
-        if (client.options.keyDrop.matches(key, scan)) ClientGear.send(hover, Action.THROW, -1);
-        else if (client.options.keySwapOffhand.matches(key, scan)) ClientGear.send(hover, Action.HOTBAR, 40);
+        if (client.options.keyDrop.matches(key)) ClientGear.send(hover, Action.THROW, -1);
+        else if (client.options.keySwapOffhand.matches(key)) ClientGear.send(hover, Action.HOTBAR, 40);
         else {
             for (int i = 0; i < 9; i++) {
-                if (client.options.keyHotbarSlots[i].matches(key, scan)) {
+                if (client.options.keyHotbarSlots[i].matches(key)) {
                     ClientGear.send(hover, Action.HOTBAR, i);
                     return true;
                 }
@@ -157,14 +164,15 @@ public final class EquipmentPanel {
         hover = slotAt(mx, my);
         if (!visible) return;
         boolean over = contains(mx, my) && my < y + 20;
+        if (over) gui.requestCursor(CursorTypes.POINTING_HAND);
         bevel(gui, x, y, 24, 20, config.panelOpen, over);
         // Keep even oversized resource-pack models inside the bevel.
         gui.enableScissor(x + 3, y + 3, x + 21, y + 17);
-        gui.pose().pushPose();
-        gui.pose().translate(x + 12, y + 10, 0);
-        gui.pose().scale(0.875F, 0.875F, 1);
+        gui.pose().pushMatrix();
+        gui.pose().translate(x + 12, y + 10);
+        gui.pose().scale(0.875F, 0.875F);
         gui.renderItem(buttonIcon, -8, -8);
-        gui.pose().popPose();
+        gui.pose().popMatrix();
         gui.disableScissor();
         int height = Math.round(progress() * 96);
         if (height > 0) {
@@ -193,7 +201,7 @@ public final class EquipmentPanel {
             gui.renderOutline(left + slot.x - 1, top + slot.y - 1, 18, 18, 0xFFFFFF80);
         }
         if (!screen.getMenu().getCarried().isEmpty()) return;
-        if (over) gui.renderTooltip(client.font, Component.translatable("visibleloadout.equipment"), mx, my);
+        if (over) gui.setTooltipForNextFrame(client.font, Component.translatable("visibleloadout.equipment"), mx, my);
         if (hover >= 0) {
             ItemStack stack = Loadout.of(client.player).get(hover);
             List<Component> lines = new ArrayList<>();
@@ -201,12 +209,13 @@ public final class EquipmentPanel {
             lines.add(Component.translatable("visibleloadout.slot." + Gear.values()[hover].key)
                     .withStyle(stack.isEmpty() ? ChatFormatting.WHITE : ChatFormatting.GRAY));
             ClientGear.appendKeys(hover, lines);
-            gui.renderTooltip(client.font, lines, stack.getTooltipImage(), mx, my);
+            gui.setTooltipForNextFrame(client.font, lines, stack.getTooltipImage(), mx, my);
         }
     }
 
     private static void icon(GuiGraphics gui, String key, int x, int y) {
-        gui.blit(VisibleLoadout.id("textures/gui/" + key + ".png"), x, y, 0, 0, 16, 16, 16, 16);
+        gui.blit(RenderPipelines.GUI_TEXTURED, VisibleLoadout.id("textures/gui/" + key + ".png"),
+                x, y, 0, 0, 16, 16, 16, 16);
     }
 
     private static void bevel(GuiGraphics gui, int x, int y, int width, int height, boolean down, boolean over) {

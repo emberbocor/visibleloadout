@@ -15,8 +15,10 @@
   "client": [
     "ContainerMixin",
     "InventoryMixin",
+    "RecipeBookMixin",
     "CreativeMixin",
     "PlayerRendererMixin",
+    "AvatarStateMixin",
     "LevelRendererMixin",
     "ClientPlayerMixin",
     "TeleportMixin",

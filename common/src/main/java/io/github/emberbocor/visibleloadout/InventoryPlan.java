@@ -12,7 +12,7 @@ final class InventoryPlan {
 
     InventoryPlan(Inventory inventory) {
         this.inventory = inventory;
-        planned = inventory.items.stream().map(ItemStack::copy)
+        planned = inventory.getNonEquipmentItems().stream().map(ItemStack::copy)
                 .collect(java.util.stream.Collectors.toCollection(java.util.ArrayList::new));
     }
 

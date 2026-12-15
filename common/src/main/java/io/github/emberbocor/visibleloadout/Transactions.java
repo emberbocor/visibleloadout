@@ -1,7 +1,7 @@
 package io.github.emberbocor.visibleloadout;
 
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
+import net.minecraft.network.protocol.game.ClientboundSetPlayerInventoryPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Inventory;
@@ -30,6 +30,10 @@ public final class Transactions {
                 || player.containerMenu != player.inventoryMenu) return;
 
         Loadout data = Loadout.of(player);
+        if (data.locked(index)) {
+            reject(player, "locked");
+            return;
+        }
         Gear gear = Gear.values()[index];
         Inventory inventory = player.getInventory();
         ItemStack old = data.get(index);
@@ -64,7 +68,7 @@ public final class Transactions {
             }
             case HAND -> {
                 if (!cursor.isEmpty() || (source != 0 && source != 1)) return;
-                slot = source == 0 ? inventory.selected : 40;
+                slot = source == 0 ? inventory.getSelectedSlot() : 40;
             }
             case HOTBAR -> {
                 if (!cursor.isEmpty() || (source != 40 && !Inventory.isHotbarSlot(source))) return;
@@ -110,10 +114,9 @@ public final class Transactions {
     }
 
     static void syncCreativeSlot(ServerPlayer player, int slot) {
-        // Other Creative tabs ignore container 0 storage updates. Cover tab
-        // changes while a transaction is in flight without replacing the cursor.
+        // Address storage directly across Creative tab changes without replacing the cursor.
         if (player.isCreative() && slot >= 9) {
-            player.connection.send(new ClientboundContainerSetSlotPacket(-2, 0, slot, player.getInventory().getItem(slot)));
+            player.connection.send(new ClientboundSetPlayerInventoryPacket(slot, player.getInventory().getItem(slot)));
         }
     }
 

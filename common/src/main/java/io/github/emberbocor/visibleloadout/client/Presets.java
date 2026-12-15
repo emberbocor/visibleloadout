@@ -107,6 +107,7 @@ public final class Presets {
         if (gear.ordinal() < 2) {
             if (Gear.isShield(stack)) return "shield";
             if (stack.is(Items.TRIDENT)) return "back_trident";
+            if (stack.is(ItemTags.SPEARS)) return "back_spear";
             if (stack.is(Items.BOW) || stack.is(Items.CROSSBOW)) return "ranged";
             if (stack.is(ItemTags.SWORDS)) return "back_sword";
             if (stack.is(ItemTags.AXES)) return "back_axe";

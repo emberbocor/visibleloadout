@@ -77,7 +77,7 @@ public final class EquipmentDrop {
     private void run(ServerPlayer player, int index) {
         Loadout data = Loadout.of(player);
         List<ItemStack> inventory = player.isCreative()
-                ? player.getInventory().items.stream().map(ItemStack::copy).toList() : List.of();
+                ? player.getInventory().getNonEquipmentItems().stream().map(ItemStack::copy).toList() : List.of();
         int before = holdings(player, index);
         boolean allowed = Services.PLATFORM.mayDrop(player, offered);
 
@@ -117,7 +117,7 @@ public final class EquipmentDrop {
         }
         if (!before.isEmpty()) {
             Transactions.syncCreativeSlot(player, 40);
-            // Creative ignores the normal cursor-only packet (-1).
+            // Creative ignores ClientboundSetCursorItemPacket.
             if (!player.inventoryMenu.getCarried().isEmpty()) player.inventoryMenu.sendAllDataToRemote();
         }
     }
