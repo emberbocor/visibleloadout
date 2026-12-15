@@ -34,18 +34,19 @@ public final class Loadout {
         items.set(index, item);
     }
 
-    public void read(Player player, CompoundTag root) {
+    public void read(CompoundTag root) {
         CompoundTag tag = root.getCompound(VisibleLoadout.MODID);
         for (Gear gear : Gear.values()) {
-            set(gear.ordinal(), ItemStack.parseOptional(player.registryAccess(), tag.getCompound(gear.key)));
+            CompoundTag item = tag.getCompound(gear.key);
+            set(gear.ordinal(), item.isEmpty() ? ItemStack.EMPTY : ItemStack.of(item));
         }
     }
 
-    public void save(Player player, CompoundTag root) {
+    public void save(CompoundTag root) {
         CompoundTag tag = new CompoundTag();
         for (Gear gear : Gear.values()) {
             ItemStack stack = get(gear.ordinal());
-            if (!stack.isEmpty()) tag.put(gear.key, stack.save(player.registryAccess()));
+            if (!stack.isEmpty()) tag.put(gear.key, stack.save(new CompoundTag()));
         }
         root.put(VisibleLoadout.MODID, tag);
     }

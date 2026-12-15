@@ -33,7 +33,7 @@ import org.joml.Vector3f;
 
 public final class GearLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
     public interface FirstPerson {
-        void visibleloadout$renderFloating(AbstractClientPlayer player, float partial, Camera camera, MultiBufferSource buffers);
+        void visibleloadout$renderFloating(PoseStack pose, AbstractClientPlayer player, float partial, Camera camera, MultiBufferSource buffers);
     }
 
     private static final Gear[] SLOTS = Gear.values();
@@ -55,10 +55,9 @@ public final class GearLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
 
     // Capture the parent frame before vanilla applies sleep, flight or swim rotations.
     // Keep its camera/preview transform and the same mounted yaw used by the renderer.
-    public void captureUpright(PoseStack pose, float yaw, float scale) {
-        // LivingEntityRenderer has already scaled the parent by the entity scale.
+    public void captureUpright(PoseStack pose, float yaw) {
         pose.last().pose().getTranslation(origin);
-        worldToPose.set(pose.last().pose()).scale(1.0F / scale);
+        worldToPose.set(pose.last().pose());
         poseToWorld.set(worldToPose).invert();
         bodyYaw = yaw;
         upright.set(pose.last().pose()).rotateY((180 - yaw) * Mth.DEG_TO_RAD).rotateZ(Mth.PI);
@@ -76,7 +75,7 @@ public final class GearLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
     }
 
     private static boolean capeActive(AbstractClientPlayer player) {
-        return player.getSkin().capeTexture() != null && player.isModelPartShown(PlayerModelPart.CAPE)
+        return player.getCloakTextureLocation() != null && player.isModelPartShown(PlayerModelPart.CAPE)
                 && !player.getItemBySlot(EquipmentSlot.CHEST).is(Items.ELYTRA);
     }
 
@@ -179,7 +178,9 @@ public final class GearLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
         FloatingMotion.orient(pose, player, stack, partial, preview);
         if (camera != null) {
             var matrix = pose.last().pose();
-            Vec3 point = camera.getPosition().add(matrix.m30(), matrix.m31(), matrix.m32());
+            // In 1.20.1 the world pose includes the camera rotation.
+            poseToWorld.transform(matrix.getTranslation(offset));
+            Vec3 point = camera.getPosition().add(offset.x, offset.y, offset.z);
             light = LevelRenderer.getLightColor(player.level(), BlockPos.containing(point));
         }
         drawItem(pose, buffers, light, player, stack, spec, Gear.FLOATING.ordinal(), 0, 0);
@@ -214,7 +215,7 @@ public final class GearLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
         } else if (stack.is(Items.TRIDENT) && spec.context() == ItemDisplayContext.NONE) {
             pose.translate(0, -0.72, 0);
             var vertices = ItemRenderer.getFoilBufferDirect(buffers, trident.renderType(TridentModel.TEXTURE), false, stack.hasFoil());
-            trident.renderToBuffer(pose, vertices, light, OverlayTexture.NO_OVERLAY);
+            trident.renderToBuffer(pose, vertices, light, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
         } else {
             pose.scale(1, -1, -1);
             if (stack.is(Items.SHIELD) && spec.context() == ItemDisplayContext.NONE) pose.translate(0.5, 0.5, 0.5);

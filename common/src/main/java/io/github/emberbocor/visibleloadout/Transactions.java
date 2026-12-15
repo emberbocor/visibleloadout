@@ -122,6 +122,6 @@ public final class Transactions {
         Loadout.of(player).syncViewers(player);
         var sound = index < 2 ? SoundEvents.ARMOR_EQUIP_IRON
                 : index < 4 ? SoundEvents.ARMOR_EQUIP_LEATHER : SoundEvents.ARMOR_EQUIP_GENERIC;
-        player.level().playSound(null, player.blockPosition(), sound.value(), player.getSoundSource(), 0.7F, 1.0F);
+        player.level().playSound(null, player.blockPosition(), sound, player.getSoundSource(), 0.7F, 1.0F);
     }
 }

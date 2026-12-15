@@ -1,22 +1,20 @@
 package io.github.emberbocor.visibleloadout;
 
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.resources.ResourceLocation;
 
-public record Request(int slot, Action action, int source) implements CustomPacketPayload {
+public record Request(int slot, Action action, int source) {
     public enum Action { HAND, CURSOR, CREATIVE, RETURN, HOTBAR, THROW }
 
-    public static final Type<Request> TYPE = new Type<>(VisibleLoadout.id("action_v1"));
-    public static final StreamCodec<RegistryFriendlyByteBuf, Request> CODEC = StreamCodec.of(
-            (buf, request) -> {
-                buf.writeByte(request.slot);
-                buf.writeEnum(request.action);
-                buf.writeByte(request.source);
-            }, buf -> new Request(buf.readByte(), buf.readEnum(Action.class), buf.readByte()));
+    public static final ResourceLocation ID = VisibleLoadout.id("action_v1");
 
-    @Override
-    public Type<Request> type() {
-        return TYPE;
+    public void write(FriendlyByteBuf buf) {
+        buf.writeByte(slot);
+        buf.writeEnum(action);
+        buf.writeByte(source);
+    }
+
+    public static Request read(FriendlyByteBuf buf) {
+        return new Request(buf.readByte(), buf.readEnum(Action.class), buf.readByte());
     }
 }

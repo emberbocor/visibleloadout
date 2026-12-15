@@ -9,7 +9,6 @@ import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -70,7 +69,7 @@ public final class Presets {
 
     public static Transform resolve(Gear gear, ItemStack stack) {
         if (definitions == null) reload(Minecraft.getInstance().getResourceManager());
-        String id = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+        String id = stack.getItemHolder().unwrapKey().orElseThrow().location().toString();
         return CACHE.computeIfAbsent(new Key(id, gear, category(gear, stack)), Presets::create);
     }
 

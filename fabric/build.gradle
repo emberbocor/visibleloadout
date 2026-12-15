@@ -16,10 +16,6 @@ repositories {
 }
 
 dependencies {
-    implementation "com.electronwill.night-config:core:${night_config_version}"
-    implementation "com.electronwill.night-config:toml:${night_config_version}"
-    include "com.electronwill.night-config:core:${night_config_version}"
-    include "com.electronwill.night-config:toml:${night_config_version}"
     minecraft "com.mojang:minecraft:${minecraft_version}"
     mappings loom.layered {
         officialMojangMappings()
@@ -27,15 +23,23 @@ dependencies {
     }
     modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+    implementation "com.electronwill.night-config:core:${night_config_version}"
+    implementation "com.electronwill.night-config:toml:${night_config_version}"
+    include "com.electronwill.night-config:core:${night_config_version}"
+    include "com.electronwill.night-config:toml:${night_config_version}"
 }
 
 loom {
+    mixin {
+        useLegacyMixinAp = true
+        defaultRefmapName = "${mod_id}.refmap.json"
+    }
     runs {
         client {
-            runDir project.relativePath(rootProject.file("runs/${minecraft_version}/fabric-client"))
+            runDir project.relativePath(rootProject.file('runs/1.20.1/fabric-client'))
         }
         server {
-            runDir project.relativePath(rootProject.file("runs/${minecraft_version}/fabric-server"))
+            runDir project.relativePath(rootProject.file('runs/1.20.1/fabric-server'))
             programArg '--nogui'
         }
     }

@@ -47,7 +47,7 @@ public final class FloatingMotion {
     // Nearby teleports can arrive as relative motion. Compare consecutive packet targets,
     // never the distance from the trailing item or the time between rendered frames.
     public void remotePosition(AbstractClientPlayer player) {
-        Vec3 next = player.getPositionCodec().getBase();
+        Vec3 next = player.getPositionCodec().decode(0, 0, 0);
         if (lastPacket != null) {
             double step = next.distanceTo(lastPacket);
             // Player tracking normally sends a sample every two ticks.
@@ -99,7 +99,7 @@ public final class FloatingMotion {
     }
 
     public Vec3 follow(AbstractClientPlayer player, ItemStack stack, float partial, float yaw, Vec3 shoulder) {
-        if (lastPacket == null) lastPacket = player.getPositionCodec().getBase();
+        if (lastPacket == null) lastPacket = player.getPositionCodec().decode(0, 0, 0);
         double now = (double) player.tickCount + partial;
         double elapsed = now - lastTime;
         float target = targetAngle(player, stack);

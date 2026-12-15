@@ -141,6 +141,6 @@ public final class EquipmentDrop {
     }
 
     private int matches(ItemStack stack) {
-        return stack == offered || ItemStack.isSameItemSameComponents(stack, original) ? stack.getCount() : 0;
+        return stack == offered || ItemStack.isSameItemSameTags(stack, original) ? stack.getCount() : 0;
     }
 }

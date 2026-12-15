@@ -10,7 +10,6 @@
     "minecraft:bow",
     "minecraft:crossbow",
     "minecraft:trident",
-    "minecraft:mace",
     "minecraft:fishing_rod",
     {
       "id": "#c:tools/bow",

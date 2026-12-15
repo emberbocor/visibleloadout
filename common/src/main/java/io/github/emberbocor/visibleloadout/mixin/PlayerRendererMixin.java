@@ -40,15 +40,15 @@ public abstract class PlayerRendererMixin extends LivingEntityRenderer<AbstractC
         visibleloadout$poseModel = new PlayerModel<>(context.bakeLayer(slim ? ModelLayers.PLAYER_SLIM : ModelLayers.PLAYER), slim);
     }
 
-    @Inject(method = "setupRotations(Lnet/minecraft/client/player/AbstractClientPlayer;Lcom/mojang/blaze3d/vertex/PoseStack;FFFF)V",
+    @Inject(method = "setupRotations(Lnet/minecraft/client/player/AbstractClientPlayer;Lcom/mojang/blaze3d/vertex/PoseStack;FFF)V",
             at = @At("HEAD"))
     private void visibleloadout$upright(AbstractClientPlayer player, PoseStack pose, float bob, float bodyYaw,
-                                       float partial, float scale, CallbackInfo ci) {
-        visibleloadout$gear.captureUpright(pose, bodyYaw, scale);
+                                       float partial, CallbackInfo ci) {
+        visibleloadout$gear.captureUpright(pose, bodyYaw);
     }
 
     @Override
-    public void visibleloadout$renderFloating(AbstractClientPlayer player, float partial, Camera camera, MultiBufferSource buffers) {
+    public void visibleloadout$renderFloating(PoseStack pose, AbstractClientPlayer player, float partial, Camera camera, MultiBufferSource buffers) {
         if (GearLayer.hiddenByPose(player)) return;
         var stack = Loadout.of(player).get(Gear.FLOATING.ordinal());
         if (!Gear.FLOATING.accepts(stack)) {
@@ -56,7 +56,6 @@ public abstract class PlayerRendererMixin extends LivingEntityRenderer<AbstractC
             return;
         }
 
-        var pose = new PoseStack();
         var renderer = (PlayerRenderer) (Object) this;
         var eye = camera.getPosition();
         var offset = renderer.getRenderOffset(player, partial);
@@ -80,11 +79,9 @@ public abstract class PlayerRendererMixin extends LivingEntityRenderer<AbstractC
                 pose.translate(-bed.getStepX() * shift, 0, -bed.getStepZ() * shift);
             }
         }
-        float size = player.getScale();
         float age = getBob(player, partial);
-        pose.scale(size, size, size);
         // Virtual dispatch to PlayerRenderer refreshes captureUpright for this exact pose.
-        setupRotations(player, pose, age, yaw, partial, size);
+        setupRotations(player, pose, age, yaw, partial);
         pose.scale(-1, -1, 1);
         scale(player, pose, partial);
         pose.translate(0, -1.501F, 0);

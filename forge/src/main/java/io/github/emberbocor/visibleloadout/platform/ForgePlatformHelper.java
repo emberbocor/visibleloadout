@@ -26,6 +26,6 @@ public final class ForgePlatformHelper implements PlatformHelper {
 
     @Override
     public void send(ServerPlayer viewer, Snapshot state) {
-        VisibleLoadoutForge.CHANNEL.send(state, PacketDistributor.PLAYER.with(viewer));
+        VisibleLoadoutForge.CHANNEL.send(PacketDistributor.PLAYER.with(() -> viewer), state);
     }
 }

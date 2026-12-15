@@ -96,7 +96,7 @@ public final class ClientConfig {
     private static double number(JsonObject object, String key, double fallback, double maximum) {
         double value = numericValue(object, key);
         if (Double.isFinite(value) && value >= 0 && value <= maximum) return value;
-        double corrected = Double.isFinite(value) ? Math.clamp(value, 0.0, maximum) : fallback;
+        double corrected = Double.isFinite(value) ? Math.max(0.0, Math.min(value, maximum)) : fallback;
         object.addProperty(key, corrected);
         return corrected;
     }

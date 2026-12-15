@@ -14,7 +14,7 @@ public enum Gear {
     WAIST_RIGHT("waist_right", "waist"),
     FLOATING("floating", "floating");
 
-    private static final TagKey<Item> SHIELDS = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", "tools/shield"));
+    private static final TagKey<Item> SHIELDS = TagKey.create(Registries.ITEM, ResourceLocation.tryBuild("c", "tools/shield"));
     public final String key;
     public final String group;
     public final TagKey<Item> tag;

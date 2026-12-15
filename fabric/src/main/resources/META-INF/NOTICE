@@ -1,0 +1,12 @@
+Visible Loadout includes the unmodified NightConfig core and toml libraries,
+version 3.6.4, by TheElectronWill and NightConfig contributors.
+
+NightConfig is licensed under the GNU Lesser General Public License version 3.
+The license texts are included in META-INF/licenses/.
+Source code for the bundled version:
+https://github.com/TheElectronWill/night-config/tree/v3.6.4
+https://github.com/TheElectronWill/night-config/archive/refs/tags/v3.6.4.zip
+
+The libraries are separate nested jars in META-INF/jars/ and can be replaced
+with a compatible modified version. Visible Loadout itself is All Rights Reserved.
+See LICENSE_visibleloadout.

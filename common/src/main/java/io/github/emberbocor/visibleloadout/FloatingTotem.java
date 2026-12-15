@@ -10,7 +10,6 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.gameevent.GameEvent;
 
 public final class FloatingTotem {
     private FloatingTotem() {}
@@ -25,7 +24,6 @@ public final class FloatingTotem {
         data.set(slot, ItemStack.EMPTY);
         player.awardStat(Stats.ITEM_USED.get(Items.TOTEM_OF_UNDYING), 1);
         CriteriaTriggers.USED_TOTEM.trigger(player, stack);
-        player.gameEvent(GameEvent.ITEM_INTERACT_FINISH);
         player.setHealth(1.0F);
         Services.PLATFORM.cure(player);
         player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 900, 1));

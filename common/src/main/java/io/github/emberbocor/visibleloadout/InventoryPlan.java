@@ -21,7 +21,7 @@ final class InventoryPlan {
         int remaining = item.getCount();
         for (int i = 0; i < planned.size(); i++) {
             ItemStack existing = planned.get(i);
-            if (i == excluded || !ItemStack.isSameItemSameComponents(item, existing)) continue;
+            if (i == excluded || !ItemStack.isSameItemSameTags(item, existing)) continue;
             int available = Math.min(inventory.getMaxStackSize(), existing.getMaxStackSize()) - existing.getCount();
             if (available <= 0) continue;
             int amount = Math.min(available, remaining);

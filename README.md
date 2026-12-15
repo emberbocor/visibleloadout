@@ -15,7 +15,7 @@ Open your inventory and click the iron sword beside the helmet slot. The panel r
 
 | Slot | Default items | Default shortcut |
 | --- | --- | --- |
-| Back Left | Swords, axes, pickaxes, shovels, hoes, shields, bows, crossbows, tridents, maces and fishing rods | G, main hand |
+| Back Left | Swords, axes, pickaxes, shovels, hoes, shields, bows, crossbows, tridents and fishing rods | G, main hand |
 | Back Right | Same as Back Left | H, off hand |
 | Waist Left | Swords, axes, shears, flint and steel, lanterns, soul lanterns, compasses, clocks, spyglasses, leads and goat horns | Unbound |
 | Waist Right | Same as Waist Left | Unbound |
@@ -45,13 +45,13 @@ On Forge and NeoForge, a vetoed hand totem cannot be replaced by Floating. Float
 
 ## Requirements
 
-Minecraft Java Edition **1.21.1**, Java **21**, and one matching loader.
+Minecraft Java Edition **1.20.1**, Java **17**, and one matching loader.
 
 | Loader | Minimum | File |
 | --- | --- | --- |
-| NeoForge | 21.1.1 | `visibleloadout-neoforge-1.21.1-1.0.0.jar` |
-| Forge | 52.0.0 | `visibleloadout-forge-1.21.1-1.0.0.jar` |
-| Fabric | Loader 0.15.11 and Fabric API 0.102.0+1.21.1 | `visibleloadout-fabric-1.21.1-1.0.0.jar` |
+| NeoForge | 47.1.5 | `visibleloadout-forge-1.20.1-1.0.0.jar` |
+| Forge | 47.1.0 | `visibleloadout-forge-1.20.1-1.0.0.jar` |
+| Fabric | Loader 0.14.21 and Fabric API 0.83.0+1.20.1 | `visibleloadout-fabric-1.20.1-1.0.0.jar` |
 
 ## Client and server
 
@@ -128,7 +128,7 @@ On load, missing fields are filled in automatically. Finite distances and delays
 
 ### Data packs
 
-Use data pack format 48. Edit `data/visibleloadout/tags/item/back_items.json`, `waist_items.json` or `floating_items.json` in your pack. For example, extend the waist tag with an optional dagger.
+Use data pack format 15. Edit `data/visibleloadout/tags/items/back_items.json`, `waist_items.json` or `floating_items.json` in your pack. For example, extend the waist tag with an optional dagger.
 
 ```json
 {
@@ -143,7 +143,7 @@ Use `/reload` after changing a pack. An item that loses eligibility remains in i
 
 ### Resource packs
 
-Use resource pack format 34. Add `assets/visibleloadout/loadout.json` and reload with F3+T. Packs merge individual fields from low to high priority. The renderer then applies the slot group, category, item and exact slot in that order. Later fields override earlier ones. Arrays replace the entire vector.
+Use resource pack format 15. Add `assets/visibleloadout/loadout.json` and reload with F3+T. Packs merge individual fields from low to high priority. The renderer then applies the slot group, category, item and exact slot in that order. Later fields override earlier ones. Arrays replace the entire vector.
 
 ```json
 {
@@ -175,9 +175,11 @@ Use resource pack format 34. Add `assets/visibleloadout/loadout.json` and reload
 
 ## Saved data
 
-Player data stores the full stacks and their components. Existing players start with empty slots. Death follows `keepInventory`. With the rule off, items drop once except those with Curse of Vanishing. Curse of Binding does not lock these slots.
+Player data stores the full stacks and their NBT. Existing players start with empty slots. Death follows `keepInventory`. With the rule off, items drop once except those with Curse of Vanishing. Curse of Binding does not lock these slots.
 
 **Before uninstalling, have every player empty all five slots.** Bring offline players online to retrieve their items or use the return command. Back up the world before removing the mod.
+
+**Before upgrading to Minecraft 1.21.1, every player must empty all five Equipment slots.** The upgrade does not convert item NBT inside these slots. Items or their details can be lost. Bring offline players back online in 1.20.1 first. Use `/visibleloadout return <player>`, make space and retry if needed, then verify with `/visibleloadout inspect <player>`. Back up the world before upgrading.
 
 ## Compatibility
 
@@ -185,7 +187,7 @@ Equipment appears in third person, inventory previews and on other players. In f
 
 ## Building
 
-Use JDK 21. Run `./gradlew clean build` on Linux or macOS, or `.\gradlew.bat clean build` on Windows. Find each loader's jar under its module's `build/libs` directory.
+Use JDK 21 to run Gradle with a Java 17 toolchain. Run `./gradlew clean build` on Linux or macOS, or `.\gradlew.bat clean build` on Windows. Find each loader's jar under its module's `build/libs` directory.
 
 ## License
 

@@ -14,7 +14,7 @@ public final class VisibleLoadout {
     private VisibleLoadout() {}
 
     public static ResourceLocation id(String path) {
-        return ResourceLocation.fromNamespaceAndPath(MODID, path);
+        return ResourceLocation.tryBuild(MODID, path);
     }
 
     public static void loadConfig() {
