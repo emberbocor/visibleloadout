@@ -11,16 +11,17 @@ import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.object.projectile.TridentModel;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.player.AbstractClientPlayer;
-import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.special.TridentSpecialRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.PlayerModelPart;
@@ -33,6 +34,10 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 public final class GearLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
+    public interface FirstPersonFrame {
+        AvatarRenderState visibleloadout$takeLocal();
+    }
+
     public interface FirstPerson {
         void visibleloadout$renderFloating(AvatarRenderState state, Camera camera, SubmitNodeCollector buffers);
     }
@@ -53,11 +58,11 @@ public final class GearLayer extends RenderLayer<AvatarRenderState, PlayerModel>
     private final Vector3f origin = new Vector3f();
     private final Vector3f offset = new Vector3f();
     private float bodyYaw;
-    private final TridentModel trident;
+    private final TridentSpecialRenderer trident;
 
     public GearLayer(AvatarRenderer<?> renderer, EntityRendererProvider.Context context) {
         super(renderer);
-        trident = new TridentModel(context.bakeLayer(ModelLayers.TRIDENT));
+        trident = new TridentSpecialRenderer(new TridentModel(context.bakeLayer(ModelLayers.TRIDENT)));
     }
 
     // Capture the parent frame before vanilla applies sleep, flight or swim rotations.
@@ -193,7 +198,7 @@ public final class GearLayer extends RenderLayer<AvatarRenderState, PlayerModel>
         if (camera != null) {
             var matrix = pose.last().pose();
             Vec3 point = camera.position().add(matrix.m30(), matrix.m31(), matrix.m32());
-            light = LevelRenderer.getLightCoords(player.level(), BlockPos.containing(point));
+            light = LightCoordsUtil.getLightCoords(player.level(), BlockPos.containing(point));
         }
         drawItem(pose, buffers, light, player, stack, spec, Gear.FLOATING.ordinal(), 0, 0);
         pose.popPose();
@@ -226,8 +231,7 @@ public final class GearLayer extends RenderLayer<AvatarRenderState, PlayerModel>
             lantern(pose, buffers, light, player, stack, spec.context(), swing, amount, i);
         } else if (stack.is(Items.TRIDENT) && spec.context() == ItemDisplayContext.NONE) {
             pose.translate(0, -0.72, 0);
-            buffers.submitModelPart(trident.root(), pose, trident.renderType(TridentModel.TEXTURE), light,
-                    OverlayTexture.NO_OVERLAY, null, false, stack.hasFoil(), -1, null, 0);
+            trident.submit(pose, buffers, light, OverlayTexture.NO_OVERLAY, stack.hasFoil(), 0);
         } else {
             pose.scale(1, -1, -1);
             if (stack.is(Items.SHIELD) && spec.context() == ItemDisplayContext.NONE) pose.translate(0.5, 0.5, 0.5);

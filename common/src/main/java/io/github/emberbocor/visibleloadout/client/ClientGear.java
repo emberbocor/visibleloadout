@@ -40,7 +40,7 @@ public final class ClientGear {
         for (int i = 0; i < KEYS.length; i++) {
             KeyMapping key = KEYS[i];
             while (key.consumeClick()) {
-                if (!HELD[i] && client.screen == null && client.getOverlay() == null && client.player != null
+                if (!HELD[i] && client.gui.screen() == null && client.gui.overlay() == null && client.player != null
                         && !client.player.isSpectator() && client.player.isAlive()) {
                     send(i / 2, Request.Action.HAND, i % 2);
                 }

@@ -26,7 +26,6 @@ public abstract class ContainerMixin implements EquipmentPanel.Host {
     @Shadow protected int topPos;
     @Shadow protected boolean isQuickCrafting;
     @Shadow @Final protected Set<Slot> quickCraftSlots;
-    @Shadow public abstract void clearDraggingState();
     @Unique private final BitSet visibleloadout$blocked = new BitSet();
     @Unique private EquipmentPanel visibleloadout$equipment;
 
@@ -78,7 +77,6 @@ public abstract class ContainerMixin implements EquipmentPanel.Host {
     private void visibleloadout$cancelGesture() {
         isQuickCrafting = false;
         quickCraftSlots.clear();
-        clearDraggingState();
     }
 
     @Inject(method = "mouseReleased", at = @At(value = "INVOKE",

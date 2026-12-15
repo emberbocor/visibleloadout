@@ -19,6 +19,7 @@
     "CreativeMixin",
     "PlayerRendererMixin",
     "AvatarStateMixin",
+    "LevelExtractorMixin",
     "LevelRendererMixin",
     "ClientPlayerMixin",
     "TeleportMixin",

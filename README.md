@@ -45,13 +45,13 @@ On Forge and NeoForge, a vetoed hand totem cannot be replaced by Floating. Float
 
 ## Requirements
 
-Minecraft Java Edition **26.1, 26.1.1 or 26.1.2**, Java **25**, and one matching loader. Use the same jar for all three Minecraft versions on that loader.
+Minecraft Java Edition **26.2**, Java **25**, and one matching loader.
 
-| Loader | 26.1 minimum | 26.1.1 minimum | 26.1.2 minimum | File |
-| --- | --- | --- | --- | --- |
-| NeoForge | 26.1.0.1-beta | 26.1.1.0-beta | 26.1.2.0-beta | `visibleloadout-neoforge-26.1-26.1.2-1.0.0.jar` |
-| Forge | 62.0.0 | 63.0.0 | 64.0.0 | `visibleloadout-forge-26.1-26.1.2-1.0.0.jar` |
-| Fabric Loader / Fabric API | 0.18.4 / 0.144.0+26.1 | 0.18.4 / 0.144.0+26.1 | 0.18.4 / 0.144.0+26.1 | `visibleloadout-fabric-26.1-26.1.2-1.0.0.jar` |
+| Loader | Minimum | File |
+| --- | --- | --- |
+| NeoForge | 26.2.0.0-beta | `visibleloadout-neoforge-26.2-1.0.0.jar` |
+| Forge | 65.0.0 | `visibleloadout-forge-26.2-1.0.0.jar` |
+| Fabric Loader / Fabric API | 0.18.4 / 0.152.1+26.2 | `visibleloadout-fabric-26.2-1.0.0.jar` |
 
 ## Client and server
 
@@ -128,7 +128,7 @@ On load, missing fields are filled in automatically. Finite distances and delays
 
 ### Data packs
 
-Use data pack format 101.1. Edit `data/visibleloadout/tags/item/back_items.json`, `waist_items.json` or `floating_items.json` in your pack. For example, extend the waist tag with an optional dagger.
+Use data pack format 107.1. Edit `data/visibleloadout/tags/item/back_items.json`, `waist_items.json` or `floating_items.json` in your pack. For example, extend the waist tag with an optional dagger.
 
 ```json
 {
@@ -143,7 +143,7 @@ Use `/reload` after changing a pack. An item that loses eligibility remains in i
 
 ### Resource packs
 
-Use resource pack format 84.0. Add `assets/visibleloadout/loadout.json` and reload with F3+T. Packs merge individual fields from low to high priority. The renderer then applies the slot group, category, item and exact slot in that order. Later fields override earlier ones. Arrays replace the entire vector.
+Use resource pack format 88.0. Add `assets/visibleloadout/loadout.json` and reload with F3+T. Packs merge individual fields from low to high priority. The renderer then applies the slot group, category, item and exact slot in that order. Later fields override earlier ones. Arrays replace the entire vector.
 
 ```json
 {
@@ -177,7 +177,7 @@ Use resource pack format 84.0. Add `assets/visibleloadout/loadout.json` and relo
 
 Player data stores the full stacks and their components. Players without Equipment data start with empty slots. Death follows `keep_inventory`. With the rule off, items drop once except those with Curse of Vanishing. Curse of Binding does not lock these slots.
 
-**Upgrading from 1.21.11, 1.21.1 or an earlier 26.1 release** — Back up the world first. Players can keep their Equipment filled. When each player loads, Visible Loadout uses the vanilla item stack data fixer to upgrade each stack from its saved version to the running Minecraft version. Stacks saved on 1.21.11 use data version 4671. Only unversioned stacks from 1.21.1 use 3955. This migration does not cover direct upgrades from 1.20.1.
+**Upgrading from 1.21.11, 1.21.1 or 26.1–26.1.2** — Back up the world first. Players can keep their Equipment filled. When each player loads, Visible Loadout uses the vanilla item stack data fixer to upgrade each stack from its saved version to the running Minecraft version. Minecraft 26.1, 26.1.1 and 26.1.2 use data versions 4786, 4788 and 4790 respectively. Minecraft 26.2 uses 4903. Stacks saved on 1.21.11 use data version 4671. Only unversioned stacks from 1.21.1 use 3955. This migration does not cover direct upgrades from 1.20.1.
 
 If a stack cannot be read, the server keeps the original data and version, logs a warning and locks that slot until a later load succeeds. The slot appears empty on the client. Use `/visibleloadout inspect <player>` to identify locked slots. Other slots remain usable. Both `return` and `clear` refuse the entire operation while any slot is locked. Restore missing item or component providers before loading the player again.
 
@@ -191,7 +191,7 @@ Equipment appears in third person, inventory previews and on other players. In f
 
 ## Building
 
-Use JDK 25. The default build targets Minecraft 26.1.2. Run `./gradlew clean build` on Linux or macOS, or `.\gradlew.bat clean build` on Windows. Find each loader's jar under its module's `build/libs` directory.
+Use JDK 25. The default build targets Minecraft 26.2. Run `./gradlew clean build` on Linux or macOS, or `.\gradlew.bat clean build` on Windows. Find each loader's jar under its module's `build/libs` directory.
 
 ## License
 
