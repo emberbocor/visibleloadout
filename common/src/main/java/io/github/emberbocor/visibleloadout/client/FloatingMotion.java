@@ -79,12 +79,12 @@ public final class FloatingMotion {
 
     public static void orient(PoseStack pose, AbstractClientPlayer player, ItemStack stack, float partial, boolean preview) {
         if (preview) {
-            pose.mulPose(Axis.XP.rotationDegrees(targetAngle(player, stack)));
+            pose.rotate(Axis.XP.rotationDegrees(targetAngle(player, stack)));
             return;
         }
         FloatingMotion motion = of(player);
-        pose.mulPose(Axis.YP.rotationDegrees(motion.turnLag));
-        pose.mulPose(Axis.XP.rotationDegrees(motion.angle((double) player.tickCount + partial)));
+        pose.rotate(Axis.YP.rotationDegrees(motion.turnLag));
+        pose.rotate(Axis.XP.rotationDegrees(motion.angle((double) player.tickCount + partial)));
     }
 
     private static double lagLimit(AbstractClientPlayer player, ClientConfig.Floating settings) {

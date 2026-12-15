@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.Function;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -88,7 +89,7 @@ public final class EquipmentDrop {
             } else if (allowed && !offered.isEmpty()) {
                 // Detach while listeners run so reentrant actions cannot take it again.
                 data.set(index, ItemStack.EMPTY);
-                ItemEntity entity = player.drop(offered, true);
+                ItemEntity entity = player.drop(offered, true, Prediction.SERVER_ONLY);
                 if (spawned || entity != null && entity.level().getEntity(entity.getId()) == entity) {
                     syncCreativeChanges(player, inventory);
                     Transactions.finish(player, index);

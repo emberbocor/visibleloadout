@@ -153,7 +153,7 @@ public final class GearLayer extends RenderLayer<AvatarRenderState, PlayerModel>
                 // The folded wing slopes away from the torso below its hinge.
                 // Keep preset coordinates relative to that plane, including the body's crouch pitch.
                 pose.translate(0, 0, 0.125);
-                pose.mulPose(Axis.XP.rotation(state.elytraRotX - getParentModel().body.xRot));
+                pose.rotate(Axis.XP.rotation(state.elytraRotX - getParentModel().body.xRot));
                 pose.translate(0, 0, -0.105);
             }
             pose.translate(x, y, z);
@@ -173,7 +173,7 @@ public final class GearLayer extends RenderLayer<AvatarRenderState, PlayerModel>
         // Leave the anchor at the posed shoulder. Cancel only the rotation
         // relative to the upright frame, retaining the vanilla player scale.
         correction.set(pose.last().pose()).invert().mul(upright).getUnnormalizedRotation(orientation);
-        pose.mulPose(orientation.normalize());
+        pose.rotate(orientation.normalize());
         if (!preview) {
             // Sample the actual shoulder before bob, including pose and player model scale.
             var matrix = pose.last().pose();
@@ -223,9 +223,9 @@ public final class GearLayer extends RenderLayer<AvatarRenderState, PlayerModel>
                           ItemStack stack, Presets.Transform spec, int i, float swing, float amount) {
         if (spec.mirror()) pose.scale(-1, 1, -1);
         Vec3 rotation = spec.rotation();
-        pose.mulPose(Axis.XP.rotationDegrees((float) rotation.x));
-        pose.mulPose(Axis.YP.rotationDegrees((float) (spec.mirror() ? -rotation.y : rotation.y)));
-        pose.mulPose(Axis.ZP.rotationDegrees((float) rotation.z));
+        pose.rotate(Axis.XP.rotationDegrees((float) rotation.x));
+        pose.rotate(Axis.YP.rotationDegrees((float) (spec.mirror() ? -rotation.y : rotation.y)));
+        pose.rotate(Axis.ZP.rotationDegrees((float) rotation.z));
         pose.scale(spec.scale(), spec.scale(), spec.scale());
         if ((i == 2 || i == 3) && (stack.is(Items.LANTERN) || stack.is(Items.SOUL_LANTERN))) {
             lantern(pose, buffers, light, player, stack, spec.context(), swing, amount, i);
@@ -247,7 +247,7 @@ public final class GearLayer extends RenderLayer<AvatarRenderState, PlayerModel>
         // Vanilla walk speed eases to zero. Pivot at the short handle (model Y = 11).
         float motion = Mth.sin(swing * 0.6662F) * Mth.clamp(amount, 0, 1) * 8;
         pose.translate(0, -3.0 / 16, 0);
-        pose.mulPose(Axis.XP.rotationDegrees(i == 2 ? motion : -motion));
+        pose.rotate(Axis.XP.rotationDegrees(i == 2 ? motion : -motion));
         pose.translate(0, 3.0 / 16, 0);
         pose.scale(1, -1, -1);
         // Resolve the chainless block model through the item pipeline for pack transforms and foil.

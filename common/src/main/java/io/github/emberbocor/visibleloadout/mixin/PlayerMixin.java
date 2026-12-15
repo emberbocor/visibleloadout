@@ -1,7 +1,9 @@
 package io.github.emberbocor.visibleloadout.mixin;
 
 import io.github.emberbocor.visibleloadout.Loadout;
+import io.github.emberbocor.visibleloadout.platform.Services;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
@@ -42,7 +44,8 @@ public abstract class PlayerMixin implements Loadout.Holder {
             ItemStack stack = visibleloadout$slots.get(i);
             visibleloadout$slots.set(i, ItemStack.EMPTY);
             if (!stack.isEmpty() && !EnchantmentHelper.has(stack, EnchantmentEffectComponents.PREVENT_EQUIPMENT_DROP)) {
-                player.drop(stack, true, false);
+                ItemEntity drop = player.createItemStackToDrop(stack, true, false);
+                if (drop != null) Services.PLATFORM.spawnDeathDrop(player, drop);
             }
         }
         visibleloadout$slots.sync(player);

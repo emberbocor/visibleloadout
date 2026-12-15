@@ -1,5 +1,6 @@
 package io.github.emberbocor.visibleloadout.client;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import io.github.emberbocor.visibleloadout.Gear;
 import io.github.emberbocor.visibleloadout.Loadout;
 import io.github.emberbocor.visibleloadout.Request;
@@ -13,7 +14,6 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
-import org.lwjgl.glfw.GLFW;
 
 public final class ClientGear {
     private static final KeyMapping[] KEYS = new KeyMapping[10];
@@ -27,7 +27,7 @@ public final class ClientGear {
     public static void init(KeyMapping.Category category, Consumer<KeyMapping> register, Consumer<Request> send) {
         sender = send;
         for (int i = 0; i < KEYS.length; i++) {
-            int key = i == 0 ? GLFW.GLFW_KEY_G : i == 3 ? GLFW.GLFW_KEY_H : GLFW.GLFW_KEY_UNKNOWN;
+            int key = i == 0 ? InputConstants.KEY_G : i == 3 ? InputConstants.KEY_H : InputConstants.UNKNOWN.getValue();
             String hand = i % 2 == 0 ? ".main" : ".off";
             KEYS[i] = new KeyMapping("key.visibleloadout." + Gear.values()[i / 2].key + hand, key, category);
             register.accept(KEYS[i]);

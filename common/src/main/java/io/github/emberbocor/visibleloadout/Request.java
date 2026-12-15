@@ -11,9 +11,9 @@ public record Request(int slot, Action action, int source) implements CustomPack
     public static final StreamCodec<RegistryFriendlyByteBuf, Request> CODEC = StreamCodec.of(
             (buf, request) -> {
                 buf.writeByte(request.slot);
-                buf.writeEnum(request.action);
+                buf.writeVarInt(request.action.ordinal());
                 buf.writeByte(request.source);
-            }, buf -> new Request(buf.readByte(), buf.readEnum(Action.class), buf.readByte()));
+            }, buf -> new Request(buf.readByte(), Action.values()[buf.readVarInt()], buf.readByte()));
 
     @Override
     public Type<Request> type() {
