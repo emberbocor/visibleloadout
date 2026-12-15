@@ -15,6 +15,7 @@
   "client": [
     "ContainerMixin",
     "InventoryMixin",
+    "PortraitMixin",
     "RecipeBookMixin",
     "CreativeMixin",
     "PlayerRendererMixin",

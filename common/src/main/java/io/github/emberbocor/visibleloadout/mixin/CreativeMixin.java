@@ -24,7 +24,7 @@ public abstract class CreativeMixin {
     }
 
     @Inject(method = "hasClickedOutside", at = @At("HEAD"), cancellable = true)
-    private void visibleloadout$inside(double x, double y, int left, int top, CallbackInfoReturnable<Boolean> cir) {
+    private void visibleloadout$inside(double x, double y, CallbackInfoReturnable<Boolean> cir) {
         if (((EquipmentPanel.Host) this).visibleloadout$panel().contains(x, y)) cir.setReturnValue(false);
     }
 }

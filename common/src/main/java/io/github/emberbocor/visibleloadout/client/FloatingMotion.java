@@ -67,7 +67,7 @@ public final class FloatingMotion {
     }
 
     private float angle(double time) {
-        double fraction = Mth.clamp((time - transitionStart) / TURN_TICKS, 0.0, 1.0);
+        double fraction = Math.clamp((time - transitionStart) / TURN_TICKS, 0.0, 1.0);
         double eased = fraction * fraction * (3.0 - 2.0 * fraction);
         return Mth.lerp((float) eased, startAngle, targetAngle);
     }
@@ -125,7 +125,7 @@ public final class FloatingMotion {
                 // The anchor already includes the turn. Delay only the item's facing here.
                 double turnTime = elapsed * YAW_RESPONSE;
                 float step = Mth.wrapDegrees(yaw - lastYaw);
-                turnLag = Mth.clamp((float) (turnLag * Math.exp(-turnTime)
+                turnLag = Math.clamp((float) (turnLag * Math.exp(-turnTime)
                         + step * Math.expm1(-turnTime) / turnTime), -20, 20);
             }
             if (target != targetAngle) {

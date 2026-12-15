@@ -3,14 +3,15 @@ package io.github.emberbocor.visibleloadout.mixin;
 import io.github.emberbocor.visibleloadout.client.ClientGear;
 import io.github.emberbocor.visibleloadout.client.EquipmentPanel;
 import java.util.BitSet;
+import java.util.HashSet;
 import java.util.Set;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.world.inventory.Slot;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -24,9 +25,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class ContainerMixin implements EquipmentPanel.Host {
     @Shadow protected int leftPos;
     @Shadow protected int topPos;
-    @Shadow protected boolean isQuickCrafting;
-    @Shadow @Final protected Set<Slot> quickCraftSlots;
+    @Shadow private boolean isQuickCrafting;
+    @Shadow @Final protected Set<SlotWidget> quickCraftSlots;
     @Unique private final BitSet visibleloadout$blocked = new BitSet();
+    @Unique private final Set<Integer> visibleloadout$blockedKeys = new HashSet<>();
     @Unique private EquipmentPanel visibleloadout$equipment;
 
     @Override
@@ -42,12 +44,12 @@ public abstract class ContainerMixin implements EquipmentPanel.Host {
     }
 
     @Inject(method = "extractContents", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;extractLabels(Lnet/minecraft/client/gui/GuiGraphicsExtractor;II)V"))
-    private void visibleloadout$draw(GuiGraphicsExtractor gui, int mx, int my, float delta, CallbackInfo ci) {
+            target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;extractLabels(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V"))
+    private void visibleloadout$draw(GuiGraphicsExtractor gui, CallbackInfo ci) {
         if (!visibleloadout$supported()) return;
         gui.pose().pushMatrix();
         gui.pose().translate(-leftPos, -topPos);
-        visibleloadout$panel().render((AbstractContainerScreen<?>) (Object) this, gui, mx, my, leftPos, topPos);
+        visibleloadout$panel().render((AbstractContainerScreen<?>) (Object) this, gui, gui.mouseX(), gui.mouseY(), leftPos, topPos);
         gui.pose().popMatrix();
     }
 
@@ -61,7 +63,7 @@ public abstract class ContainerMixin implements EquipmentPanel.Host {
 
     // Let Screen dispatch buttons, tabs and search fields before vanilla begins a slot gesture.
     @Inject(method = "mouseClicked", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;getHoveredSlot(DD)Lnet/minecraft/world/inventory/Slot;"),
+            target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;getHoveredSlot()Lnet/minecraft/client/gui/components/inventory/SlotWidget;"),
             cancellable = true)
     private void visibleloadout$press(MouseButtonEvent event, boolean doubleClick, CallbackInfoReturnable<Boolean> cir) {
         int button = event.button();
@@ -80,7 +82,7 @@ public abstract class ContainerMixin implements EquipmentPanel.Host {
     }
 
     @Inject(method = "mouseReleased", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;getHoveredSlot(DD)Lnet/minecraft/world/inventory/Slot;"),
+            target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;getHoveredSlot()Lnet/minecraft/client/gui/components/inventory/SlotWidget;"),
             cancellable = true)
     private void visibleloadout$end(MouseButtonEvent event, CallbackInfoReturnable<Boolean> cir) {
         int button = event.button();
@@ -115,5 +117,29 @@ public abstract class ContainerMixin implements EquipmentPanel.Host {
     @Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true)
     private void visibleloadout$key(KeyEvent key, CallbackInfoReturnable<Boolean> cir) {
         if (visibleloadout$supported() && visibleloadout$panel().key(key)) cir.setReturnValue(true);
+    }
+
+    // A focused slot can start a keyboard drag on press and commit it on release.
+    @Inject(method = "keyPressed", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;getFocusedSlotWidget()Lnet/minecraft/client/gui/components/inventory/SlotWidget;"),
+            cancellable = true)
+    private void visibleloadout$selection(KeyEvent key, CallbackInfoReturnable<Boolean> cir) {
+        if (!key.isSelection()) return;
+        if (!key.repeat()) visibleloadout$blockedKeys.remove(key.key());
+        if (ClientGear.pending() || visibleloadout$blockedKeys.contains(key.key())) {
+            visibleloadout$blockedKeys.add(key.key());
+            visibleloadout$cancelGesture();
+            cir.setReturnValue(true);
+        }
+    }
+
+    @Inject(method = "keyReleased", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;getFocusedSlotWidget()Lnet/minecraft/client/gui/components/inventory/SlotWidget;"),
+            cancellable = true)
+    private void visibleloadout$selectionEnd(KeyEvent key, CallbackInfoReturnable<Boolean> cir) {
+        if (visibleloadout$blockedKeys.remove(key.key()) || ClientGear.pending()) {
+            visibleloadout$cancelGesture();
+            cir.setReturnValue(true);
+        }
     }
 }

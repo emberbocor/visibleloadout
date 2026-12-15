@@ -28,7 +28,7 @@ neoForge {
         configureEach {
             systemProperty 'forge.logging.markers', 'REGISTRIES'
             logLevel = org.slf4j.event.Level.DEBUG
-            gameDirectory = rootProject.file("runs/26.3/neoforge")
+            gameDirectory = rootProject.file("runs/26.4/neoforge")
         }
     }
     mods {

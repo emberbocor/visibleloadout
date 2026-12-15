@@ -10,12 +10,12 @@ import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
@@ -91,7 +91,7 @@ public final class EquipmentPanel {
                 config.panelOpen = !config.panelOpen;
                 config.save();
                 selected = -1;
-                client.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1));
+                client.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
                 return true;
             }
             if (ClientGear.pending()) return true;
@@ -214,7 +214,7 @@ public final class EquipmentPanel {
     }
 
     private static void icon(GuiGraphicsExtractor gui, String key, int x, int y) {
-        gui.blit(RenderPipelines.GUI_TEXTURED, VisibleLoadout.id("textures/gui/" + key + ".png"),
+        gui.blit(GuiPipeline.TEXTURED, VisibleLoadout.id("textures/gui/" + key + ".png"),
                 x, y, 0, 0, 16, 16, 16, 16);
     }
 

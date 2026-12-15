@@ -2,6 +2,7 @@ package io.github.emberbocor.visibleloadout;
 
 import com.mojang.brigadier.CommandDispatcher;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
@@ -12,7 +13,7 @@ public final class Admin {
     private Admin() {}
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
-        var root = Commands.literal(VisibleLoadout.MODID).requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS));
+        var root = Commands.literal(VisibleLoadout.MODID).requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS));
         for (String action : new String[]{"inspect", "return", "clear"}) {
             root.then(Commands.literal(action).then(Commands.argument("player", EntityArgument.player())
                     .executes(context -> run(context.getSource(), EntityArgument.getPlayer(context, "player"), action))));

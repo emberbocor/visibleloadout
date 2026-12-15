@@ -245,7 +245,7 @@ public final class GearLayer extends RenderLayer<AvatarRenderState, PlayerModel>
     private static void lantern(PoseStack pose, SubmitNodeCollector buffers, int light, AbstractClientPlayer player,
                                 ItemStack stack, ItemDisplayContext context, float swing, float amount, int i) {
         // Vanilla walk speed eases to zero. Pivot at the short handle (model Y = 11).
-        float motion = Mth.sin(swing * 0.6662F) * Mth.clamp(amount, 0, 1) * 8;
+        float motion = Mth.sin(swing * 0.6662F) * Math.clamp(amount, 0, 1) * 8;
         pose.translate(0, -3.0 / 16, 0);
         pose.rotate(Axis.XP.rotationDegrees(i == 2 ? motion : -motion));
         pose.translate(0, 3.0 / 16, 0);
