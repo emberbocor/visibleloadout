@@ -11,7 +11,7 @@ public final class Transactions {
     private Transactions() {}
 
     private static void reject(ServerPlayer player, String reason) {
-        player.displayClientMessage(Component.translatable("visibleloadout." + reason), true);
+        player.sendOverlayMessage(Component.translatable("visibleloadout." + reason));
         if (!player.isCreative()) player.inventoryMenu.sendAllDataToRemote();
     }
 

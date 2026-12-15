@@ -9,7 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
@@ -160,7 +160,7 @@ public final class EquipmentPanel {
         return true;
     }
 
-    public void render(AbstractContainerScreen<?> screen, GuiGraphics gui, int mx, int my, int left, int top) {
+    public void render(AbstractContainerScreen<?> screen, GuiGraphicsExtractor gui, int mx, int my, int left, int top) {
         hover = slotAt(mx, my);
         if (!visible) return;
         boolean over = contains(mx, my) && my < y + 20;
@@ -171,7 +171,7 @@ public final class EquipmentPanel {
         gui.pose().pushMatrix();
         gui.pose().translate(x + 12, y + 10);
         gui.pose().scale(0.875F, 0.875F);
-        gui.renderItem(buttonIcon, -8, -8);
+        gui.item(buttonIcon, -8, -8);
         gui.pose().popMatrix();
         gui.disableScissor();
         int height = Math.round(progress() * 96);
@@ -189,8 +189,8 @@ public final class EquipmentPanel {
                 ItemStack stack = Loadout.of(client.player).get(i);
                 if (stack.isEmpty()) icon(gui, gear.key, sx, sy);
                 else {
-                    gui.renderItem(stack, sx, sy);
-                    gui.renderItemDecorations(client.font, stack, sx, sy);
+                    gui.item(stack, sx, sy);
+                    gui.itemDecorations(client.font, stack, sx, sy);
                 }
                 if (i == hover) gui.fill(sx, sy, sx + 16, sy + 16, 0x80FFFFFF);
             }
@@ -198,10 +198,10 @@ public final class EquipmentPanel {
         }
         if (selected >= 0 && selected < screen.getMenu().slots.size()) {
             Slot slot = screen.getMenu().getSlot(selected);
-            gui.renderOutline(left + slot.x - 1, top + slot.y - 1, 18, 18, 0xFFFFFF80);
+            gui.outline(left + slot.x - 1, top + slot.y - 1, 18, 18, 0xFFFFFF80);
         }
         if (!screen.getMenu().getCarried().isEmpty()) return;
-        if (over) gui.setTooltipForNextFrame(client.font, Component.translatable("visibleloadout.equipment"), mx, my);
+        if (over) gui.setTooltipForNextFrame(Component.translatable("visibleloadout.equipment"), mx, my);
         if (hover >= 0) {
             ItemStack stack = Loadout.of(client.player).get(hover);
             List<Component> lines = new ArrayList<>();
@@ -213,12 +213,12 @@ public final class EquipmentPanel {
         }
     }
 
-    private static void icon(GuiGraphics gui, String key, int x, int y) {
+    private static void icon(GuiGraphicsExtractor gui, String key, int x, int y) {
         gui.blit(RenderPipelines.GUI_TEXTURED, VisibleLoadout.id("textures/gui/" + key + ".png"),
                 x, y, 0, 0, 16, 16, 16, 16);
     }
 
-    private static void bevel(GuiGraphics gui, int x, int y, int width, int height, boolean down, boolean over) {
+    private static void bevel(GuiGraphicsExtractor gui, int x, int y, int width, int height, boolean down, boolean over) {
         int right = x + width;
         int bottom = y + height;
         gui.fill(x, y, right, bottom, over ? 0xFFFFFFFF : 0xFF000000);

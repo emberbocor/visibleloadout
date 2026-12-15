@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class InventoryActionMixin {
     // Recipe selection and Creative listener updates can bypass screen slotClicked,
     // including a broadcast when the Creative inventory is opened again.
-    @Inject(method = {"handlePlaceRecipe", "handleInventoryMouseClick", "handleCreativeModeItemAdd", "handleCreativeModeItemDrop"},
+    @Inject(method = {"handlePlaceRecipe", "handleContainerInput", "handleCreativeModeItemAdd", "handleCreativeModeItemDrop"},
             at = @At("HEAD"), cancellable = true)
     private void visibleloadout$inventoryAction(CallbackInfo ci) {
         if (ClientGear.pending()) ci.cancel();

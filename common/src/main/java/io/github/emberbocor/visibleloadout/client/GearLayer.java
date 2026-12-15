@@ -193,7 +193,7 @@ public final class GearLayer extends RenderLayer<AvatarRenderState, PlayerModel>
         if (camera != null) {
             var matrix = pose.last().pose();
             Vec3 point = camera.position().add(matrix.m30(), matrix.m31(), matrix.m32());
-            light = LevelRenderer.getLightColor(player.level(), BlockPos.containing(point));
+            light = LevelRenderer.getLightCoords(player.level(), BlockPos.containing(point));
         }
         drawItem(pose, buffers, light, player, stack, spec, Gear.FLOATING.ordinal(), 0, 0);
         pose.popPose();

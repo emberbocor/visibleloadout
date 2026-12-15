@@ -3,7 +3,7 @@ package io.github.emberbocor.visibleloadout;
 import io.github.emberbocor.visibleloadout.client.ClientGear;
 import io.github.emberbocor.visibleloadout.mixin.ConnectionAccessor;
 import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientConfigurationConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientConfigurationNetworking;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -17,7 +17,7 @@ public final class VisibleLoadoutFabricClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         var category = KeyMapping.Category.register(VisibleLoadout.id("equipment"));
-        ClientGear.init(category, KeyBindingHelper::registerKeyBinding, ClientPlayNetworking::send);
+        ClientGear.init(category, KeyMappingHelper::registerKeyMapping, ClientPlayNetworking::send);
         ClientConfigurationConnectionEvents.INIT.register((handler, client) ->
                 ClientConfigurationNetworking.registerReceiver(VisibleLoadoutFabric.Hello.TYPE,
                         (hello, context) -> confirmed = handler));

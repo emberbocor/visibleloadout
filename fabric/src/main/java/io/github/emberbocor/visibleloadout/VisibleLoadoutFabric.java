@@ -25,7 +25,7 @@ public final class VisibleLoadoutFabric implements ModInitializer {
     public void onInitialize() {
         CommandRegistrationCallback.EVENT.register((dispatcher, access, environment) -> Admin.register(dispatcher));
         ServerLifecycleEvents.SERVER_STARTING.register(server -> VisibleLoadout.loadConfig());
-        PayloadTypeRegistry.configurationS2C().register(Hello.TYPE, StreamCodec.unit(new Hello()));
+        PayloadTypeRegistry.clientboundConfiguration().register(Hello.TYPE, StreamCodec.unit(new Hello()));
         ServerConfigurationConnectionEvents.CONFIGURE.register((handler, server) -> {
             if (ServerConfigurationNetworking.canSend(handler, Hello.TYPE)) {
                 ServerConfigurationNetworking.send(handler, new Hello());
@@ -33,8 +33,8 @@ public final class VisibleLoadoutFabric implements ModInitializer {
                 handler.disconnect(Component.literal("Visible Loadout is required on the client."));
             }
         });
-        PayloadTypeRegistry.playS2C().register(Snapshot.TYPE, Snapshot.CODEC);
-        PayloadTypeRegistry.playC2S().register(Request.TYPE, Request.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(Snapshot.TYPE, Snapshot.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(Request.TYPE, Request.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(Request.TYPE, (request, context) ->
                 Transactions.handle(context.player(), request));
     }

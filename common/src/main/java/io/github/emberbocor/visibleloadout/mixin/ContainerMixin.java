@@ -4,7 +4,7 @@ import io.github.emberbocor.visibleloadout.client.ClientGear;
 import io.github.emberbocor.visibleloadout.client.EquipmentPanel;
 import java.util.BitSet;
 import java.util.Set;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
@@ -42,9 +42,9 @@ public abstract class ContainerMixin implements EquipmentPanel.Host {
         return (Object) this instanceof InventoryScreen || (Object) this instanceof CreativeModeInventoryScreen;
     }
 
-    @Inject(method = "renderContents", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;renderLabels(Lnet/minecraft/client/gui/GuiGraphics;II)V"))
-    private void visibleloadout$draw(GuiGraphics gui, int mx, int my, float delta, CallbackInfo ci) {
+    @Inject(method = "extractContents", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;extractLabels(Lnet/minecraft/client/gui/GuiGraphicsExtractor;II)V"))
+    private void visibleloadout$draw(GuiGraphicsExtractor gui, int mx, int my, float delta, CallbackInfo ci) {
         if (!visibleloadout$supported()) return;
         gui.pose().pushMatrix();
         gui.pose().translate(-leftPos, -topPos);
