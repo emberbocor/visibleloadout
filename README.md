@@ -1,63 +1,73 @@
 # Visible Loadout
 
-Carry five extra items on your back, waist and shoulder, visible to you and other players.
+Carry your sword on your back, hang a lantern from your belt and let a trident float beside your shoulder.
+
+Available for NeoForge, Forge and Fabric.
 
 ## Features
 
-- Five independent one-item slots with a collapsible Equipment panel and ten configurable hand shortcuts.
-- Crossed back equipment, belt items and a gently floating item beside the right shoulder.
-- Optional death protection from a Totem of Undying in the Floating slot.
-- Server data packs control eligibility. Each client can customize the rendering with a resource pack.
+- **Five extra slots.** Carry two items on your back, two at your waist and one beside your right shoulder. Each slot holds one item and leaves your regular inventory space free.
+- **Visible gear.** A single weapon sits diagonally across your back, two weapons cross and a shield sits over the other item. Lanterns swing as you walk, and the floating item trails behind you as you move.
+- **Hand shortcuts.** Draw an item, put it away or swap it with the one in either hand without opening your inventory.
+- **Floating totem.** A Totem of Undying beside your shoulder can save you when neither hand holds one. The server can turn this off.
+- **Custom equipment.** Data packs control which items fit each slot. Resource packs let you adjust how each item looks on the player.
 
 ## How it works
 
-Open your inventory and click the iron sword beside the helmet slot. The panel remembers its last position and hides while the recipe book is open. Hover over a slot to see its name and assigned shortcuts.
-
-| Slot | Default items | Default shortcut |
-| --- | --- | --- |
-| Back Left | Swords, axes, pickaxes, shovels, hoes, shields, bows, crossbows, tridents and fishing rods | G, main hand |
-| Back Right | Same as Back Left | H, off hand |
-| Waist Left | Swords, axes, shears, flint and steel, lanterns, soul lanterns, compasses, clocks, spyglasses, leads and goat horns | Unbound |
-| Waist Right | Same as Waist Left | Unbound |
-| Floating | Trident or Totem of Undying | Unbound |
-
-Each slot holds one real item, including in Creative. Only one shield can occupy the back slots. Displayed items provide no attributes, enchantment effects or abilities except the Floating totem.
+- **Opening the panel.** Open your inventory and click the iron sword beside the helmet slot. Click it again to close the Equipment panel. The game remembers your choice. Opening the recipe book temporarily hides the panel and its button.
+- **Back Left and Back Right.** Each takes a sword, axe, pickaxe, shovel, hoe, shield, bow, crossbow, trident or fishing rod. You can carry only one shield on your back.
+- **Waist Left and Waist Right.** Each takes a sword, axe, pair of shears, flint and steel, lantern, soul lantern, compass, clock, spyglass, lead or goat horn.
+- **Floating.** This slot takes a trident or a Totem of Undying. The trident turns horizontal while you swim, crawl or glide with elytra. The totem stays upright.
+- **Item effects.** Apart from the floating totem, equipped items give you no attributes, enchantment effects or abilities. Each slot holds a real item, even in Creative. Spectators cannot use the panel or shortcuts.
 
 ### Survival
 
-Click a panel slot to place, take or swap an item with the cursor. Shift-click a panel item to return it to inventory or the hotbar. Shift-clicking ordinary inventory slots keeps its usual behavior. With an empty cursor, use a hotbar number or the swap-hands key over a panel slot to exchange items, or the drop key to toss the displayed item.
+- **Moving items.** Click a slot to put an item in, take it out or swap it with the item on your cursor.
+- **Shift-clicking.** Shift-click an equipped item to move it to your inventory or hotbar. Shift-clicking in your regular inventory works as usual.
+- **Using the keyboard.** With an empty cursor, hover over a slot and press a number key to swap with that hotbar slot, the swap-hands key to swap with your off hand or the drop key to toss the item.
 
 ### Creative
 
-Use the **Survival Inventory** tab with an empty cursor. Open Equipment, left-click a storage, hotbar or off-hand slot to select it, then click the destination on the panel. Select an empty inventory slot first to take an item into that exact slot. Select the same source again or right-click the inventory to cancel. Closing the panel also cancels selection. Click a filled panel slot without a selection or Shift-click it to return its item to available inventory space.
+Open the **Survival Inventory** tab with an empty cursor. While the panel is open, you select an inventory slot instead of picking up a stack.
 
-The server reads the selected slot directly. Put an item from the Creative catalog into your inventory before equipping it. Close Equipment for normal Creative cursor editing.
+- **Equipping and swapping.** Left-click a slot in your inventory, hotbar or off hand, then click the Equipment slot. The server uses the item in the selected slot. Put items from the Creative catalog in your inventory first.
+- **Taking an item back.** Select an empty slot first to put the item there. To use any available space, click the equipped item with nothing selected or Shift-click it.
+- **Canceling a selection.** Click the selected slot again, right-click in your inventory or close the panel. Close the panel to use the regular Creative cursor.
 
 ### Hand shortcuts
 
-Set bindings under **Options > Controls > Key Binds > Visible Loadout**. Each slot has a main-hand and off-hand action. Press a binding during gameplay with no screen open. An empty hand takes the item, an empty slot receives it and two occupied positions swap. From a stack, one item moves and the remainder stays in hand. The displaced item must fit elsewhere in your inventory. An invalid item, second shield or lack of space cancels the transaction. Spectators cannot use the panel or shortcuts.
+- **Default keys.** Press **G** to swap Back Left with your main hand or **H** to swap Back Right with your off hand. Use these shortcuts with no screen open.
+- **Changing keys.** Each slot has a shortcut for each hand. The other eight start unbound. Set them under **Options > Controls > Key Binds > Visible Loadout**. Hover over a panel slot to see its name and assigned keys.
+- **Swapping.** An empty hand takes the equipped item. An empty slot takes one item from your hand. If both are occupied, the items trade places.
+- **Stacks.** If you have more than one item in hand, the rest stay there and the old item goes into your inventory. If it will not fit, nothing moves. The same applies if the new item does not fit the slot or would put a second shield on your back.
 
 ### Floating totem
 
-For eligible damage, Minecraft checks the main hand and then the off hand. If neither hand has a totem, the server can consume one valid vanilla Totem of Undying from Floating. Visual hiding does not disable protection. Removing the totem from the tag or disabling protection on the server does.
+When you take fatal damage, Minecraft checks your main hand first, then your off hand. If neither holds a totem, you use the Totem of Undying in the Floating slot. Damage that bypasses a totem still kills you.
 
-On Forge and NeoForge, a vetoed hand totem cannot be replaced by Floating. Floating has no holding hand and does not fire a synthetic `LivingUseTotemEvent`. Mods that listen only for that event will not see Floating activations.
+Hiding the item on your screen does not stop it from saving you. Turning off protection in the server config or removing the totem from the `floating_items` tag does.
 
 ## Requirements
 
-Minecraft Java Edition **1.20.1**, Java **17**, and one matching loader.
+| | NeoForge | Forge | Fabric |
+|---|---|---|---|
+| Minecraft | 1.20.1 | 1.20.1 | 1.20.1 |
+| Java | 17 | 17 | 17 |
+| Loader | NeoForge 47.1.5 or newer | Forge 47.1.0 or newer | Fabric Loader 0.14.21 or newer |
+| Other | | | Fabric API 0.83.0 or newer for 1.20.1 |
+| Jar | `visibleloadout-forge-1.20.1-<version>.jar` | `visibleloadout-forge-1.20.1-<version>.jar` | `visibleloadout-fabric-1.20.1-<version>.jar` |
 
-| Loader | Minimum | File |
-| --- | --- | --- |
-| NeoForge | 47.1.5 | `visibleloadout-forge-1.20.1-1.0.0.jar` |
-| Forge | 47.1.0 | `visibleloadout-forge-1.20.1-1.0.0.jar` |
-| Fabric | Loader 0.14.21 and Fabric API 0.83.0+1.20.1 | `visibleloadout-fabric-1.20.1-1.0.0.jar` |
+On Minecraft 1.20.1, NeoForge and Forge use the same Forge jar. Fabric has its own jar.
 
-## Client and server
+The Fabric jar bundles [NightConfig](https://github.com/TheElectronWill/night-config) (core and toml) to read the server configuration. NeoForge and Forge already include it.
 
-Install the matching mod on the server and every client. Fabric also needs Fabric API on both sides. NightConfig is included on Fabric and supplied by Forge and NeoForge.
+### Client and server
 
-### Administrator commands
+Install Visible Loadout on the server and every client. If either side is missing the mod, the connection is refused. On Fabric, install Fabric API on both sides too.
+
+In singleplayer, install the mod in your own game.
+
+## Administrator commands
 
 Server permission level 2 or higher is required. Each command targets one online player and includes items that have lost tag eligibility.
 
@@ -67,13 +77,17 @@ Server permission level 2 or higher is required. Each command targets one online
 | `/visibleloadout return <player>` | Returns everything to storage and the hotbar together. If even one item cannot fit, all slots stay unchanged. |
 | `/visibleloadout clear <player>` | **Permanently deletes** the five equipment slots' contents. Leaves vanilla inventory, armor and hands intact. |
 
-Return never drops items or falls back to clear. Successful changes are saved and synchronized.
+`return` never drops items or falls back to `clear`. Successful changes are saved and synchronized.
 
 ## Configuration
 
+### Server
+
 The server reads `config/visibleloadout-server.toml` at startup. Set `enableFloatingTotem = false` to keep the display and disable protection. The default is `true`.
 
-The client uses `config/visibleloadout-client.json`. Close the game before editing it.
+### Client
+
+Edit `config/visibleloadout-client.json` while the game is closed, then restart the client. Your settings affect how you see yourself and other players. Other players keep their own settings.
 
 | Key | Default | Options |
 | --- | --- | --- |
@@ -86,7 +100,27 @@ The client uses `config/visibleloadout-client.json`. Close the game before editi
 
 ### Floating settings
 
-Edit `config/visibleloadout-client.json` while the game is closed, then restart the client. Each client controls the appearance of all players it renders. Preferences stay local. The complete defaults are shown below.
+These settings go inside the `floating` object in the client file.
+
+| Setting under `floating` | Default | Meaning |
+| --- | --- | --- |
+| `maxLagFlying` | 7.0 | Elytra flight |
+| `maxLagSwimming` | 5.0 | Swimming in water, including sprint swimming |
+| `maxLagSprinting` | 5.0 | Sprinting on land while grounded |
+| `maxLagOther` | 5.0 | Other movement, including crawling, riding and ordinary Creative flight |
+| `followDelay` | 0.30 | Position smoothing time constant in seconds, 0 to 2. Zero follows the shoulder immediately. |
+| `firstPersonVisible` | true | Show your own Floating model in first person when it enters view. Motion continues while hidden. |
+| `amplitudeMultiplier` | 1.0 | Multiply the resolved bob amplitude. Zero removes bobbing. |
+| `speedMultiplier` | 1.0 | Multiply the resolved bob speed. Zero holds the neutral height. |
+
+Each distance accepts decimals from 0 to 16 blocks. It limits how far the item can trail your shoulder in any direction, before bobbing. Set it to 0 to keep the item at your shoulder during that movement. The item's owner determines the limit, in priority order of elytra flight, swimming, land sprint and other movement. The client infers remote movement from available player flags and ground contact. Vanilla sends the Creative flight ability directly only for your own player.
+
+Both multipliers accept finite nonnegative numbers. They apply once after resource pack and per-slot overrides, including in inventory previews. An unrepresentable bob offset or phase falls back to neutral height. Position delay does not change turning, pose transitions or bobbing. None of these settings changes totem protection.
+
+On load, missing fields are filled in automatically. Finite distances and delays outside their ranges are clamped. Invalid values and negative multipliers use their individual defaults. If the file cannot be parsed or read, the client logs a warning and leaves it untouched. Correct the file and restart the client.
+
+<details>
+<summary>Default client configuration</summary>
 
 ```json
 {
@@ -109,24 +143,9 @@ Edit `config/visibleloadout-client.json` while the game is closed, then restart 
 }
 ```
 
-| Setting under `floating` | Default | Meaning |
-| --- | --- | --- |
-| `maxLagFlying` | 7.0 | Elytra flight |
-| `maxLagSwimming` | 5.0 | Swimming in water, including sprint swimming |
-| `maxLagSprinting` | 5.0 | Sprinting on land while grounded |
-| `maxLagOther` | 5.0 | Other movement, including crawling, riding and ordinary Creative flight |
-| `followDelay` | 0.30 | Position smoothing time constant in seconds, 0 to 2. Zero follows the shoulder immediately. |
-| `firstPersonVisible` | true | Show your own Floating model in first person when it enters view. Motion continues while hidden. |
-| `amplitudeMultiplier` | 1.0 | Multiply the resolved bob amplitude. Zero removes bobbing. |
-| `speedMultiplier` | 1.0 | Multiply the resolved bob speed. Zero holds the neutral height. |
+</details>
 
-Each distance is a decimal from 0 to 16 blocks. It caps the three-dimensional offset from the shoulder target before bobbing. Zero clears positional lag for that movement. The item's owner determines the limit, in priority order of elytra flight, swimming, land sprint and other movement. The client infers remote movement from available player flags and ground contact. Vanilla sends the Creative flight ability directly only for your own player.
-
-Both multipliers accept finite nonnegative numbers. They apply once after resource pack and per-slot overrides, including in inventory previews. An unrepresentable bob offset or phase falls back to neutral height. Position delay does not change turning, pose transitions or bobbing. None of these settings changes totem protection.
-
-On load, missing fields are filled in automatically. Finite distances and delays outside their ranges are clamped. Invalid values and negative multipliers use their individual defaults. If the file cannot be parsed or read, the client logs a warning and leaves it untouched. Correct the file and restart the client.
-
-### Data packs
+## Data packs
 
 Use data pack format 15. Edit `data/visibleloadout/tags/items/back_items.json`, `waist_items.json` or `floating_items.json` in your pack. For example, extend the waist tag with an optional dagger.
 
@@ -141,7 +160,7 @@ Use data pack format 15. Edit `data/visibleloadout/tags/items/back_items.json`, 
 
 Use `/reload` after changing a pack. An item that loses eligibility remains in its slot and can be retrieved. It disappears from the player model, loses protection and cannot be equipped again until allowed.
 
-### Resource packs
+## Resource packs
 
 Use resource pack format 15. Add `assets/visibleloadout/loadout.json` and reload with F3+T. Packs merge individual fields from low to high priority. The renderer then applies the slot group, category, item and exact slot in that order. Later fields override earlier ones. Arrays replace the entire vector.
 
@@ -170,25 +189,37 @@ Use resource pack format 15. Add `assets/visibleloadout/loadout.json` and reload
 - Groups are `back`, `waist` and `floating`. Categories are `back_sword`, `back_axe`, `back_hoe`, `fishing_rod`, `back_trident`, `shield`, `ranged`, `waist_blade`, `waist_axe`, `shears`, `lantern`, `spyglass`, `lead`, `goat_horn` and `floating_trident`. Other items use the group preset.
 - Slot keys are `back_left`, `back_right`, `waist_left`, `waist_right` and `floating`.
 - Position uses XYZ in blocks relative to the torso, positive toward the player's left, down and back. Armor, cape, wing and single-item offsets apply afterward. Rotation uses XYZ degrees. Scale is a uniform multiplier.
-- Right slots mirror left presets automatically except the centered shield. Set `mirror` to `false` for explicit right-side coordinates. Context accepts Minecraft display enum names such as `NONE`, `FIXED`, `GUI` and `THIRD_PERSON_RIGHT_HAND`. The default `NONE` uses the 3D spyglass and trident models. The Floating trident turns horizontal while swimming, crawling or gliding. The totem stays upright. Both lanterns use the chainless block models and swing from their top handles.
+- Right slots mirror left presets automatically except the centered shield. Set `mirror` to `false` for explicit right-side coordinates. Context accepts Minecraft display enum names such as `NONE`, `FIXED`, `GUI` and `THIRD_PERSON_RIGHT_HAND`. The default `NONE` uses the 3D spyglass and trident models.
+- Both lanterns use the chainless block models and swing from their top handles.
 - Floating speed is in radians per tick. Amplitude and additional distance behind the shoulder are in blocks.
 
 ## Saved data
 
 Player data stores the full stacks and their NBT. Existing players start with empty slots. Death follows `keepInventory`. With the rule off, items drop once except those with Curse of Vanishing. Curse of Binding does not lock these slots.
 
-**Before uninstalling, have every player empty all five slots.** Bring offline players online to retrieve their items or use the return command. Back up the world before removing the mod.
+## Upgrading to Minecraft 1.21.1
 
 **Before upgrading to Minecraft 1.21.1, every player must empty all five Equipment slots.** The upgrade does not convert item NBT inside these slots. Items or their details can be lost. Bring offline players back online in 1.20.1 first. Use `/visibleloadout return <player>`, make space and retry if needed, then verify with `/visibleloadout inspect <player>`. Back up the world before upgrading.
 
+## Removing the mod
+
+**Before uninstalling, have every player empty all five slots.** Bring offline players online to retrieve their items or use the return command. Back up the world before removing the mod.
+
 ## Compatibility
 
-Equipment appears in third person, inventory previews and on other players. In first person, only your Floating item can come into view as it follows you. By default, it can trail up to seven blocks while gliding with elytra and five otherwise. Invisibility and Spectator mode hide it. The renderer uses vanilla item rendering and has no special GeckoLib integration. Custom models and backpacks may need client adjustments. The panel uses vanilla inventory screens and does not add indices to the vanilla menu.
+- **Player views.** Equipment shows in third person, in the inventory preview and on other players. Only your floating item can come into view in first person. Invisibility and Spectator mode hide all five items.
+- **Inventory screens.** The panel uses the vanilla inventory screens and leaves the vanilla slot numbers unchanged.
+- **Custom models and backpacks.** Visible Loadout uses Minecraft's item renderer and has no special GeckoLib integration. You can adjust custom models with a resource pack or use `hideBack` to make room for a backpack.
+- **Totem events.** On Forge and NeoForge, if another mod cancels a hand totem, the floating totem stays in its slot. Floating has no holding hand, so it does not fire `LivingUseTotemEvent`. Mods that rely on this event will not see the activation.
 
-## Building
+## Building from source
 
-Use JDK 21 to run Gradle with a Java 17 toolchain. Run `./gradlew clean build` on Linux or macOS, or `.\gradlew.bat clean build` on Windows. Find each loader's jar under its module's `build/libs` directory.
+```
+./gradlew build
+```
+
+Use JDK 21 to run Gradle with a Java 17 toolchain. On Windows, use `.\gradlew.bat build`. The jars are written to `forge/build/libs/` and `fabric/build/libs/`.
 
 ## License
 
-Copyright (c) 2026 Ember Bocor. All Rights Reserved. See [LICENSE](LICENSE) and the retained [template notice](TEMPLATE_LICENSE.txt).
+All Rights Reserved. See [LICENSE](LICENSE) and the [template notice](TEMPLATE_LICENSE.txt). The Fabric jar includes NightConfig, which is licensed under the LGPL-3.0.
