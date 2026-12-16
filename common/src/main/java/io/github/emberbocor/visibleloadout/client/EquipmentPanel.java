@@ -1,5 +1,6 @@
 package io.github.emberbocor.visibleloadout.client;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import io.github.emberbocor.visibleloadout.Gear;
 import io.github.emberbocor.visibleloadout.Loadout;
@@ -85,7 +86,7 @@ public final class EquipmentPanel {
         if (!visible) return false;
         if (contains(mx, my)) {
             pressed = button;
-            if (button == 0 && my < y + 20) {
+            if (button == InputConstants.MOUSE_BUTTON_LEFT && my < y + 20) {
                 from = progress();
                 start = Util.getMillis();
                 config.panelOpen = !config.panelOpen;
@@ -96,7 +97,7 @@ public final class EquipmentPanel {
             }
             if (ClientGear.pending()) return true;
             int index = slotAt(mx, my);
-            if (index >= 0 && (button == 0 || button == 1)) {
+            if (index >= 0 && (button == InputConstants.MOUSE_BUTTON_LEFT || button == InputConstants.MOUSE_BUTTON_RIGHT)) {
                 if (shift) {
                     ClientGear.send(index, Action.RETURN, -1);
                 } else if (!creative) {
@@ -111,12 +112,12 @@ public final class EquipmentPanel {
         }
         if (ClientGear.pending()) return false;
         if (creative && active() && screen.getMenu().getCarried().isEmpty() && !shift) {
-            if (selected >= 0 && button == 1) {
+            if (selected >= 0 && button == InputConstants.MOUSE_BUTTON_RIGHT) {
                 selected = -1;
                 pressed = button;
                 return true;
             }
-            if (button == 0) {
+            if (button == InputConstants.MOUSE_BUTTON_LEFT) {
                 for (int id = 9; id <= 45 && id < screen.getMenu().slots.size(); id++) {
                     Slot slot = screen.getMenu().getSlot(id);
                     if (slot.isActive()
